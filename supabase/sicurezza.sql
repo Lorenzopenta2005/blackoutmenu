@@ -16,7 +16,7 @@ DECLARE
   t text;
   p record;
 BEGIN
-  FOREACH t IN ARRAY ARRAY['birre', 'spine', 'menu_generale'] LOOP
+  FOREACH t IN ARRAY ARRAY['birre', 'spine', 'menu_generale', 'advent_calendar_settings', 'advent_calendar_promotions'] LOOP
     IF to_regclass('public.' || t) IS NOT NULL THEN
       -- RLS attivo e senza policy = accesso negato a anon e authenticated
       EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
@@ -32,6 +32,6 @@ END $$;
 
 -- Verifica: deve risultare rowsecurity = true e nessuna policy
 SELECT tablename, rowsecurity FROM pg_tables
-WHERE schemaname = 'public' AND tablename IN ('birre', 'spine', 'menu_generale');
+WHERE schemaname = 'public' AND tablename IN ('birre', 'spine', 'menu_generale', 'advent_calendar_settings', 'advent_calendar_promotions');
 SELECT tablename, policyname FROM pg_policies
-WHERE schemaname = 'public' AND tablename IN ('birre', 'spine', 'menu_generale');
+WHERE schemaname = 'public' AND tablename IN ('birre', 'spine', 'menu_generale', 'advent_calendar_settings', 'advent_calendar_promotions');

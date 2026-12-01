@@ -231,6 +231,8 @@ app.get(['/cliente', '/cliente.html'], (req, res) => res.redirect('/#birre'));
 // Pannelli admin — accessibili SOLO tramite il percorso segreto
 app.get('/' + ADMIN_SECRET_PATH, serveHtml('admin/admin-cibo-drink.html'));
 app.get('/' + ADMIN_SECRET_PATH + '/birre', serveHtml('admin/admin-birre.html'));
+// Script della sezione "Calendario dell'Avvento": servito solo sotto il percorso segreto, come il pannello
+app.get('/' + ADMIN_SECRET_PATH + '/advent.js', serveHtml('admin/admin-advent.js'));
 
 // Tutte le altre route /admin* restituiscono 404 (nessuna discovery)
 app.get('/admin', (req, res) => res.status(404).send('Not found'));
@@ -280,6 +282,10 @@ for (const [nome, key] of [['SUPABASE_KEY', SUPABASE_KEY], ['BIRRE_SUPABASE_KEY'
 }
 
 const birreReady = require('./birre')({ app, io, supabase: supabaseBirre, requireAdmin, logger });
+
+// BLACKOUT CHRISTMAS — Calendario dell'Avvento. Non è mai bloccante: se le tabelle mancano o il database
+// non risponde, il menu funziona normalmente e il calendario resta nascosto.
+const adventReady = require('./advent')({ app, io, supabase, supabaseBirre, requireAdmin, logger }).ready;
 
 // =============================================================================
 // ROUTES — PUBLIC
@@ -403,11 +409,13 @@ supabase
 // =============================================================================
 
 app.use((err, req, res, next) => {
+  // JSON malformato o troppo grande = errore di chi chiama (4xx), non del server
+  if (err && err.status >= 400 && err.status < 500) return res.status(err.status).json({ success: false, message: 'Richiesta non valida' });
   logger.error('Unhandled error', err);
   res.status(500).json({ success: false, message: 'Errore interno del server' });
 });
 
-Promise.all([initDB(), birreReady]).then(() => {
+Promise.all([initDB(), birreReady, adventReady]).then(() => {
   httpServer.listen(PORT, () => {
     logger.info(`Server avviato su :${PORT}`);
     logger.info(`Cliente → http://localhost:${PORT}/`);

@@ -11,6 +11,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- BLACKOUT CHRISTMAS: se ieri il calendario era visibile, si riserva lo spazio per evitare salti di layout (solo estetica: i contenuti li decide sempre il server) -->
+  <script>try { if (Date.now() - Number(localStorage.getItem('bo-adv-v')) < 864e5) document.documentElement.classList.add('adv-reserve'); } catch (e) {}</script>
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -278,6 +280,7 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="/advent.css">
 </head>
 
 <body>
@@ -286,6 +289,9 @@
     <h1 class="logo">BLAC<span class="k">K</span>OUT</h1>
     <p class="tagline">Birra — Panini — Biliardi</p>
   </header>
+
+  <!-- BLACKOUT CHRISTMAS: compare solo durante la campagna (lo decide il server); se l'API non risponde resta vuoto e il menu funziona uguale -->
+  <div id="adventEntry"></div>
 
   <nav class="nav" id="nav" aria-label="Menu">
     <div class="tabs" role="tablist">
@@ -867,6 +873,7 @@
 
     /* ── Live (Socket.io) ── */
     const socket = io();
+    window.blackoutSocket = socket;   // lo usa anche il calendario dell'Avvento
     socket.on('menu_spine_aggiornato', d => {
       const prima = new Map((state.spine || []).map(s => [s.numero_spina, JSON.stringify(s.birra)]));
       state.spine = d || [];
@@ -893,6 +900,7 @@
 
     render();
   </script>
+  <script src="/advent.js" defer></script>
 </body>
 
 </html>
