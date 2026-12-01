@@ -52,6 +52,7 @@
     if (from !== '00:00') s += ' dalle ' + from;
     if (until === '00:00' && untilDay === nextYmd(v.date)) s += ' fino a mezzanotte';
     else if (untilDay === v.date) s += ' fino alle ' + until;
+    else if (untilDay === nextYmd(v.date) && Number(until.slice(0, 2)) < 6) s += ' fino alle ' + until + ' di notte';
     else s += ' fino alle ' + until + ' del ' + longDate(untilDay);
     return s + '.';
   }
@@ -85,6 +86,12 @@
 
   const doorOf = day => ctx.cal && ctx.cal.doors && ctx.cal.doors.find(d => d.day === day);
   const todayDoor = () => ctx.cal && ctx.cal.doors && ctx.cal.doors.find(d => d.isToday);
+  // La sorpresa "di adesso": dopo mezzanotte quella di ieri vale ancora fino alla chiusura del pub, mentre quella di oggi si apre più tardi.
+  const currentDoor = () => {
+    const doors = (ctx.cal && ctx.cal.doors) || [];
+    const active = doors.filter(d => d.state === 'available' || d.state === 'unavailable');
+    return active.length ? active[active.length - 1] : doors.find(d => d.isToday);
+  };
 
   function loadFonts() {
     if (loadedFonts.done) return; loadedFonts.done = true;
@@ -134,7 +141,7 @@
   }
 
   function entryCopy() {
-    const d = todayDoor(), c = ctx.cal;
+    const d = currentDoor(), c = ctx.cal;
     if (d && d.state === 'available') return { line: 'Scopri la sorpresa di oggi.', button: 'Apri la casella di oggi', open: true };
     if (d && d.state === 'locked' && d.unlocksAt) return { line: 'La sorpresa di oggi si apre alle ' + hm(d.unlocksAt, c.timezone) + '.', button: 'Apri il calendario' };
     if (d && d.state === 'expired') return { line: 'La sorpresa di oggi è terminata. Rivedi quelle passate.', button: 'Apri il calendario' };
@@ -194,14 +201,14 @@
   function maybeToast() {
     const c = live.cal;
     if (toastShown || !c || !c.visible || store.get('bo-adv-intro') === c.today) return;
-    const d = c.doors.find(x => x.isToday);
+    const d = currentDoor();
     if (!d || d.state !== 'available' || live.opened.has(d.day)) return;
     toastShown = true;
     store.set('bo-adv-intro', c.today);
     setTimeout(() => {
       if (dialog && dialog.classList.contains('is-open')) return;
       const t = el('div', 'adv-toast'); t.setAttribute('role', 'status');
-      const p = el('p'); p.append(el('b', null, 'Ogni giorno una sorpresa nuova.'), ' Oggi si apre la casella ' + d.day + '.');
+      const p = el('p'); p.append(el('b', null, 'Ogni giorno una sorpresa nuova.'), ' Adesso si apre la casella ' + d.day + '.');
       const open = el('button', 'adv-toast__open', 'Apri'); open.type = 'button';
       const x = el('button', 'adv-toast__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Chiudi l\'avviso');
       open.addEventListener('click', () => { t.remove(); openCalendar({ autoOpenToday: true, opener: $('advOpenBtn') }); });
@@ -317,7 +324,7 @@
     if (!live.cal || !live.cal.visible) return;
     ctx = live;
     showDialog(opener);
-    if (autoOpenToday) { const d = todayDoor(); if (d && d.state === 'available') setTimeout(() => { if (dialog.classList.contains('is-open')) activate(d.day); }, 520); }
+    if (autoOpenToday) { const d = currentDoor(); if (d && d.state === 'available') setTimeout(() => { if (dialog.classList.contains('is-open')) activate(d.day); }, 520); }
   }
 
   function showDialog(opener) {

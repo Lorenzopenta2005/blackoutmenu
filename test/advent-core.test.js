@@ -332,3 +332,41 @@ test('orari: fine dopo inizio, massimo fino alle 12:00 del giorno dopo', () => {
   assert.equal(r.starts_at, '2026-12-05T18:00:00.000Z');
   assert.equal(r.expires_at, '2026-12-06T02:00:00.000Z');
 });
+
+// ── Orari del pub: apertura 17:30, chiusura 01:00 (venerdì e sabato 03:00) ──────────────────────────
+const PUB = core.normalizeSettings({ default_start_time: '17:30', default_closing_time: '01:00', weekday_closing: { fri: '03:00', sat: '03:00' } });
+const promoDay = (day, over = {}) => bushPromo({ id: 'p' + day, calendar_day: day, ...over });
+const allDays = [1, 2, 3, 4, 5, 6, 7].map(d => promoDay(d));
+const availableDays = c => c.doors.filter(d => d.state === 'available').map(d => d.day);
+
+test('pub: a mezzanotte e mezzo c\'è UNA sola offerta (quella di ieri, fino all\'1:00), non due', () => {
+  const c = cal(rome('2026-12-02', '00:30'), allDays, [BUSH], PUB);
+  assert.deepEqual(availableDays(c), [1]);                          // martedì 1 → valida fino all'1:00 di mercoledì
+  assert.equal(stateOf(c, 2), 'locked');                            // la casella 2 si apre solo alle 17:30
+  assert.equal(c.doors.find(d => d.day === 2).unlocksAt, rome('2026-12-02', '17:30').toISOString());
+});
+test('pub: dall\'1:00 alle 17:30 non c\'è nessuna offerta aperta', () => {
+  for (const hm of ['01:00', '03:00', '12:00', '17:29']) assert.deepEqual(availableDays(cal(rome('2026-12-02', hm), allDays, [BUSH], PUB)), [], hm);
+  assert.deepEqual(availableDays(cal(rome('2026-12-02', '17:30'), allDays, [BUSH], PUB)), [2]);
+});
+test('pub: venerdì e sabato la sorpresa vale fino alle 03:00 del giorno dopo', () => {
+  assert.deepEqual(availableDays(cal(rome('2026-12-05', '02:59'), allDays, [BUSH], PUB)), [4]);   // venerdì 4 → fino alle 03:00 di sabato
+  assert.deepEqual(availableDays(cal(rome('2026-12-05', '03:00'), allDays, [BUSH], PUB)), []);
+  assert.deepEqual(availableDays(cal(rome('2026-12-06', '02:59'), allDays, [BUSH], PUB)), [5]);   // sabato 5 → fino alle 03:00 di domenica
+  assert.deepEqual(availableDays(cal(rome('2026-12-07', '01:00'), allDays, [BUSH], PUB)), []);    // domenica 6 chiude all'1:00
+  assert.deepEqual(availableDays(cal(rome('2026-12-07', '00:59'), allDays, [BUSH], PUB)), [6]);
+});
+test('pub: le impostazioni per giorno non rompono i default e un orario della singola casella ha la precedenza', () => {
+  assert.deepEqual(core.normalizeSettings(null).weekdayClosing, {});
+  const over = promoDay(2, { starts_at: rome('2026-12-02', '12:00').toISOString(), expires_at: rome('2026-12-02', '15:00').toISOString() });
+  assert.deepEqual(availableDays(cal(rome('2026-12-02', '13:00'), [over], [BUSH], PUB)), [2]);
+  assert.deepEqual(availableDays(cal(rome('2026-12-02', '17:45'), [over], [BUSH], PUB)), []);
+});
+test('pub: validazione degli orari per giorno', () => {
+  const ok = core.validateSettingsInput({ weekdayClosing: { fri: '03:00', sat: '', mon: '01:00', pippo: '99:99' } }, S);
+  assert.deepEqual(ok.weekdayClosing, { mon: '01:00', fri: '03:00' });
+  assert.throws(() => core.validateSettingsInput({ weekdayClosing: { fri: '25:00' } }, S), /non valido/);
+  assert.throws(() => core.validateSettingsInput({ weekdayClosing: 'x' }, S), /non validi/);
+  assert.equal(core.weekdayKeyOf('2026-12-01'), 'tue');
+  assert.equal(core.weekdayKeyOf('2026-12-04'), 'fri');
+});

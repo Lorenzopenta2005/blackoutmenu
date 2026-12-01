@@ -120,6 +120,8 @@ function hmOf(date, tz = DEFAULT_TZ) {
 // IMPOSTAZIONI DELLA CAMPAGNA
 // =============================================================================
 
+const hm5 = v => (typeof v === 'string' ? v.slice(0, 5) : v);
+
 const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
   year: 2026,
@@ -131,9 +133,23 @@ const DEFAULT_SETTINGS = Object.freeze({
   defaultStartTime: '00:00',
   defaultClosingTime: '00:00',
   defaultClosingNextDay: true,   // di default ogni sorpresa vale fino a mezzanotte
+  weekdayClosing: Object.freeze({}),   // chiusure diverse per giorno della settimana, es. { fri: '03:00', sat: '03:00' }
 });
 
-const hm5 = v => (typeof v === 'string' ? v.slice(0, 5) : v);
+/** Giorni della settimana come li restituisce Date#getUTCDay (0 = domenica). */
+const WEEKDAY_KEYS = Object.freeze(['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']);
+const weekdayKeyOf = ymd => { const p = parseYmd(ymd); return WEEKDAY_KEYS[new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay()]; };
+
+/** Tiene solo i giorni noti con un orario valido (HH:MM); il resto viene ignorato. */
+function cleanWeekdayClosing(obj) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  for (const k of WEEKDAY_KEYS) {
+    const v = hm5(obj[k]);
+    if (typeof v === 'string' && v !== '' && parseHm(v)) out[k] = v;
+  }
+  return out;
+}
 
 /** Riga del database → impostazioni (camelCase). Valori mancanti o rovinati → default. */
 function normalizeSettings(row) {
@@ -150,6 +166,7 @@ function normalizeSettings(row) {
     defaultStartTime: parseHm(hm5(r.default_start_time)) ? hm5(r.default_start_time) : d.defaultStartTime,
     defaultClosingTime: parseHm(hm5(r.default_closing_time)) ? hm5(r.default_closing_time) : d.defaultClosingTime,
     defaultClosingNextDay: r.default_closing_next_day === undefined ? d.defaultClosingNextDay : !!r.default_closing_next_day,
+    weekdayClosing: cleanWeekdayClosing(r.weekday_closing),
   };
   if (diffDaysYmd(s.startDate, s.endDate) < 0) s.endDate = s.startDate;
   return s;
@@ -165,8 +182,9 @@ function dayDate(settings, day) {
   return addDaysYmd(settings.startDate, day - 1);
 }
 
-function settingsToRow(s) {
-  return {
+/** `withWeekday`: scrive anche la colonna degli orari per giorno (esiste solo dopo aver rieseguito advent_calendar.sql). */
+function settingsToRow(s, { withWeekday = true } = {}) {
+  const row = {
     enabled: s.enabled,
     year: s.year,
     start_date: s.startDate,
@@ -178,6 +196,8 @@ function settingsToRow(s) {
     default_closing_time: s.defaultClosingTime,
     default_closing_next_day: s.defaultClosingNextDay,
   };
+  if (withWeekday) row.weekday_closing = cleanWeekdayClosing(s.weekdayClosing);
+  return row;
 }
 
 /** Valida la modifica delle impostazioni inviata dall'admin e restituisce le nuove impostazioni complete. */
@@ -211,6 +231,18 @@ function validateSettingsInput(input, current) {
     }
   }
   if (body.defaultClosingNextDay !== undefined) next.defaultClosingNextDay = !!body.defaultClosingNextDay;
+  if (body.weekdayClosing !== undefined) {
+    const w = body.weekdayClosing;
+    if (!w || typeof w !== 'object' || Array.isArray(w)) throw new ValidationError('Orari per giorno non validi.');
+    const out = {};
+    for (const k of WEEKDAY_KEYS) {
+      const v = w[k];
+      if (v === undefined || v === null || v === '') continue;
+      if (!parseHm(v)) throw new ValidationError('Orario di chiusura non valido (formato HH:MM).');
+      out[k] = hm5(v);
+    }
+    next.weekdayClosing = out;
+  }
 
   if (parseYmd(next.startDate).y !== next.year) throw new ValidationError("L'anno deve coincidere con quello della data di inizio.");
   const len = diffDaysYmd(next.startDate, next.endDate) + 1;
@@ -388,7 +420,9 @@ function promoWindow(settings, promo, day) {
   const date = dayDate(settings, day);
   const p = parseYmd(date);
   const st = parseHm(settings.defaultStartTime) || { h: 0, mi: 0 };
-  const en = parseHm(settings.defaultClosingTime) || { h: 0, mi: 0 };
+  // la chiusura dipende dal giorno in cui la sorpresa si apre (es. venerdì e sabato si chiude più tardi)
+  const closing = (settings.weekdayClosing || {})[weekdayKeyOf(date)] || settings.defaultClosingTime;
+  const en = parseHm(closing) || { h: 0, mi: 0 };
   const startsAt = promo && promo.starts_at ? new Date(promo.starts_at) : zonedToUtc(p.y, p.m, p.d, st.h, st.mi, tz);
   let expiresAt;
   if (promo && promo.expires_at) expiresAt = new Date(promo.expires_at);
@@ -638,6 +672,7 @@ function calendarSignature(payload) {
 }
 
 module.exports = {
+  WEEKDAY_KEYS, weekdayKeyOf, cleanWeekdayClosing,
   DEFAULT_TZ, DEFAULT_SETTINGS, MAX_DOORS, LIMITS, PERCENT_MIN, PERCENT_MAX, ValidationError,
   isValidTimezone, tzParts, parseYmd, parseHm, addDaysYmd, diffDaysYmd, zonedToUtc, startOfDay, todayYmd, hmOf, ymdStr,
   normalizeSettings, settingsToRow, validateSettingsInput, doorCount, dayDate,
