@@ -296,6 +296,21 @@ test('admin: impostazioni campagna', async t => {
   assert.equal((await app.call('GET', '/api/advent/day/1')).body.data.promo.validUntil, '2026-12-02T02:00:00.000Z');
 });
 
+test('admin: orari del pub (17:30 → 01:00, venerdì e sabato 03:00) — la Bush di martedì dura fino all\'1:00 e non si sovrappone alla casella 2', async t => {
+  const app = await startApp({ now: new Date('2026-12-01T22:40:00Z') }); t.after(() => app.close());   // 23:40 di Roma
+  const A = b => app.call('PUT', '/api/admin/advent/settings', b, { admin: true });
+  assert.equal((await A({ weekdayClosing: { fri: '25:00' } })).status, 400);
+  const r = await A({ defaultStartTime: '17:30', defaultClosingTime: '01:00', weekdayClosing: { fri: '03:00', sat: '03:00' } });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.data.settings.weekdayClosing, { fri: '03:00', sat: '03:00' });
+  assert.equal((await app.call('GET', '/api/advent/day/1')).body.data.promo.validUntil, '2026-12-02T00:00:00.000Z');   // 01:00 di Roma
+  app.setNow(new Date('2026-12-01T23:30:00Z'));                                                                          // 00:30 di Roma
+  const cal = (await app.call('GET', '/api/advent/calendar')).body.data;
+  assert.deepEqual(cal.doors.filter(d => d.state === 'available').map(d => d.day), [1]);
+  assert.equal(cal.doors[1].state, 'unconfigured');                                                                     // la 2 non è ancora pubblicata: nessuna offerta inventata
+  assert.equal((await app.call('GET', '/api/admin/advent', undefined, { admin: true })).body.data.settings.weekdayClosing.fri, '03:00');
+});
+
 test('admin: elenco prodotti selezionabili (birre + menu) con prezzi, e anteprima per qualunque data', async t => {
   const app = await startApp({ now: DEC1_EVENING }); t.after(() => app.close());
   const prods = (await app.call('GET', '/api/admin/advent/products', undefined, { admin: true })).body.data;

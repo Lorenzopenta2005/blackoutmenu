@@ -10,6 +10,7 @@
     missing: ['Mancante', 'st-missing'], draft: ['Bozza', 'st-draft'], disabled: ['Disattivata', 'st-off'],
     scheduled: ['Programmata', 'st-sched'], live: ['In corso', 'st-live'], expired: ['Scaduta', 'st-exp'],
   };
+  const WEEKDAYS = [['mon', 'Lunedì'], ['tue', 'Martedì'], ['wed', 'Mercoledì'], ['thu', 'Giovedì'], ['fri', 'Venerdì'], ['sat', 'Sabato'], ['sun', 'Domenica']];
   const MESI = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 
   let env = null;              // { getPassword, socket, notify }
@@ -138,7 +139,7 @@
   function toggleSettings() {
     const box = document.getElementById('advSettings');
     if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
-    const s = data.settings, f = {};
+    const s = data.settings, f = {}, wd = {};
     const field = (key, label, type, value, attrs) => h('div', { class: 'form-group' }, h('label', { for: 'advs-' + key, text: label }), (f[key] = h('input', { id: 'advs-' + key, type, value, ...(attrs || {}) })));
     box.replaceChildren(
       h('div', { class: 'add-form-title', text: 'Impostazioni della campagna' }),
@@ -151,10 +152,18 @@
         field('timezone', 'Fuso orario', 'text', s.timezone),
         field('defaultStartTime', 'Le sorprese si aprono alle', 'time', s.defaultStartTime),
         field('defaultClosingTime', 'Finiscono alle (del giorno dopo)', 'time', s.defaultClosingTime)),
+      h('div', { class: 'add-form-title', text: 'Chiusura per giorno della settimana' }),
+      h('div', { class: 'add-form-grid' }, ...WEEKDAYS.map(([k, label]) => {
+        const input = h('input', { id: 'advs-wd-' + k, type: 'time', value: (s.weekdayClosing || {})[k] || '' });
+        wd[k] = input;
+        return h('div', { class: 'form-group' }, h('label', { for: 'advs-wd-' + k, text: label }), input);
+      })),
+      h('p', { class: 'adv-note', text: 'Se un giorno resta vuoto vale l\'orario «Finiscono alle» qui sopra. Ogni sorpresa dura fino alla chiusura del pub di quella sera.' }),
       h('p', { class: 'adv-note', text: 'Con 00:00 ogni promozione vale fino a mezzanotte. Metti per esempio 02:00 se il pub resta aperto dopo mezzanotte: la promozione del giorno dopo parte comunque alla sua ora. Dopo l\'ultimo giorno il calendario sparisce da solo.' }),
       h('div', { class: 'add-form-row' },
         btn('Salva impostazioni', 'btn-primary', async () => {
           const body = {}; for (const k of Object.keys(f)) body[k] = k === 'year' ? Number(f[k].value) : f[k].value;
+          body.weekdayClosing = {}; for (const k of Object.keys(wd)) body.weekdayClosing[k] = wd[k].value;
           try { data = (await api('/settings', { method: 'PUT', body })).data; render(); env.notify('Impostazioni salvate', 'success'); } catch (e) { env.notify(e.message, 'error'); }
         }),
         btn('Chiudi', 'btn-ghost', () => box.classList.add('hidden'))));

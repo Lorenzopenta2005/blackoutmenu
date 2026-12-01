@@ -29,6 +29,11 @@ CREATE TABLE IF NOT EXISTS advent_calendar_settings (
   CONSTRAINT advent_settings_tagline_len CHECK (char_length(btrim(tagline)) BETWEEN 1 AND 100)
 );
 
+-- Orari di chiusura diversi per giorno della settimana (le sorprese finiscono alla chiusura del pub).
+-- Aggiunta una sola volta: venerdì e sabato alle 03:00; gli altri giorni valgono "default_closing_time".
+ALTER TABLE advent_calendar_settings
+  ADD COLUMN IF NOT EXISTS weekday_closing JSONB NOT NULL DEFAULT '{"fri":"03:00","sat":"03:00"}'::jsonb;
+
 INSERT INTO advent_calendar_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
 -- ── Promozioni: una per casella (giorno) di ogni anno ───────
