@@ -173,6 +173,70 @@
     .notif-success { background: var(--success-bg); color: var(--success); border: 1px solid rgba(22,163,74,.3); }
     .notif-error   { background: var(--danger-bg);  color: var(--danger);  border: 1px solid rgba(220,38,38,.25); }
 
+    /* ── CALENDARIO DELL'AVVENTO ── */
+    .adv-admin__actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(220,38,38,.25); }
+    .btn-danger:hover { background: #fca5a5; }
+    .adv-admin__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .adv-stat { background: var(--bg); border-radius: 8px; padding: 10px 12px; text-align: center; }
+    .adv-stat b { display: block; font-family: 'Oswald', sans-serif; font-size: 1.5rem; line-height: 1.1; }
+    .adv-stat span { font-size: .75rem; color: var(--text-muted); }
+    .adv-admin__preview { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .85rem; margin-bottom: 8px; }
+    .adv-admin__preview input[type="datetime-local"] { padding: 7px 10px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; }
+    .adv-admin__check { display: flex; align-items: center; gap: 8px; font-size: .88rem; margin: 6px 0; cursor: pointer; }
+    .adv-admin__check input { width: 17px; height: 17px; accent-color: var(--primary); }
+    .adv-note { font-size: .8rem; color: var(--text-muted); margin: 6px 0 14px; }
+    .adv-note--warn { background: var(--warn-bg); color: #92400e; padding: 12px 14px; border-radius: 8px; font-size: .88rem; }
+    .adv-admin__settings { background: var(--bg); border-radius: 10px; padding: 18px; margin-bottom: 18px; }
+    .adv-admin__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
+    .adv-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 12px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface); cursor: pointer; font-family: inherit; color: inherit; min-height: 132px; transition: box-shadow .15s, border-color .15s; }
+    .adv-tile:hover, .adv-tile:focus-visible { box-shadow: var(--shadow-md); border-color: #b9b9c6; outline: none; }
+    .adv-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .adv-tile.is-today { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+    .adv-tile__n { font-family: 'Oswald', sans-serif; font-size: 1.4rem; line-height: 1; }
+    .adv-tile__date { font-size: .72rem; color: var(--text-muted); }
+    .adv-tile__title { font-size: .84rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+    .adv-tile__sub, .adv-tile__price { font-size: .76rem; color: var(--text-muted); overflow-wrap: anywhere; }
+    .adv-tile__price { color: var(--text); font-weight: 600; }
+    .adv-tile__warn { font-size: .72rem; color: var(--warning); }
+    .adv-chip { font-size: .68rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--border); color: var(--text-muted); }
+    .adv-chip.st-live { background: var(--success-bg); color: var(--success); }
+    .adv-chip.st-sched { background: #dbeafe; color: #1d4ed8; }
+    .adv-chip.st-draft { background: var(--warn-bg); color: #92400e; }
+    .adv-chip.st-off, .adv-chip.st-exp { background: var(--danger-bg); color: var(--danger); }
+    .adv-tile.st-missing { border-style: dashed; background: transparent; }
+    body.adv-modal-open { overflow: hidden; }
+    .adv-modal { position: fixed; inset: 0; background: rgba(15,15,25,.55); z-index: 200; display: flex; align-items: flex-start; justify-content: center; padding: 24px 12px; overflow-y: auto; }
+    .adv-modal__box { background: var(--surface); border-radius: 14px; width: 100%; max-width: 640px; box-shadow: var(--shadow-lg); }
+    .adv-modal__head { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-bottom: 1px solid var(--border); }
+    .adv-modal__head h3 { font-family: 'Oswald', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; font-size: 1.05rem; }
+    .adv-editor { padding: 20px 22px 4px; }
+    .adv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .adv-hint { font-size: .74rem; color: var(--text-muted); margin-top: 4px; }
+    .adv-pick { border: 1.5px solid var(--border); border-radius: 8px; padding: 10px; background: var(--bg); }
+    .adv-pick input[type="search"] { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-family: inherit; margin-bottom: 8px; background: var(--surface); }
+    .adv-pick__list { list-style: none; max-height: 200px; overflow-y: auto; margin-bottom: 8px; background: var(--surface); border-radius: 8px; }
+    .adv-pick__list button { width: 100%; text-align: left; padding: 9px 12px; border: 0; background: none; cursor: pointer; font-family: inherit; font-size: .86rem; border-bottom: 1px solid var(--border); }
+    .adv-pick__list button:hover, .adv-pick__list button:focus-visible { background: var(--bg); outline: none; }
+    .adv-pick__list span { color: var(--text-muted); font-size: .78rem; }
+    .adv-pick__empty { padding: 12px; font-size: .82rem; color: var(--text-muted); font-style: italic; }
+    .adv-pick__chosen { display: flex; align-items: center; gap: 12px; }
+    .adv-pick__chosen img { border-radius: 8px; object-fit: cover; background: #fff; }
+    .adv-pick__chosen > div { flex: 1; min-width: 0; }
+    .adv-pick__meta { font-size: .76rem; color: var(--text-muted); }
+    .adv-calc { background: var(--bg); border-radius: 8px; padding: 10px 14px; font-size: .88rem; min-height: 42px; }
+    .adv-calc__hint { color: var(--text-muted); font-size: .82rem; }
+    .adv-calc__bad { color: var(--danger); font-weight: 500; }
+    .adv-editor__status { font-size: .8rem; color: var(--text-muted); margin: 10px 0 0; }
+    .adv-error { margin: 10px 22px 0; padding: 10px 14px; background: var(--danger-bg); color: var(--danger); border-radius: 8px; font-size: .86rem; }
+    .adv-modal__foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 16px 22px 20px; }
+    .adv-modal__spacer { flex: 1; }
+    @media (max-width: 768px) {
+      .adv-admin__stats { grid-template-columns: repeat(2, 1fr); }
+      .adv-row { grid-template-columns: 1fr; }
+      .adv-admin__grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
     @media (max-width: 768px) {
       .add-form-grid { grid-template-columns: 1fr; }
       .edit-grid { grid-template-columns: 1fr; }
@@ -180,6 +244,7 @@
       .item-card { gap: 8px; }
     }
   </style>
+  <link rel="stylesheet" href="/advent.css">
 </head>
 <body>
 
@@ -441,6 +506,7 @@
         authWrap.classList.add('hidden');
         dashboard.classList.remove('hidden');
         renderAll();
+        startAdvent();
         notify('Accesso effettuato', 'success');
       } catch {
         authError.textContent = 'Errore di connessione al server';
@@ -448,7 +514,24 @@
       }
     });
 
+    /* ── CALENDARIO DELL'AVVENTO ── (script separato: se non si carica, il resto del pannello funziona uguale) */
+    let adventLoading = null;
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const el = document.createElement('script');
+        el.src = src; el.onload = resolve; el.onerror = () => reject(new Error('script non caricato: ' + src));
+        document.head.appendChild(el);
+      });
+    }
+    function startAdvent() {
+      const base = location.pathname.replace(/\/$/, '');
+      adventLoading = adventLoading || Promise.all([loadScript('/advent.js'), loadScript(base + '/advent.js')]).catch(err => { adventLoading = null; throw err; });
+      adventLoading.then(() => window.AdminAdvent.init({ getPassword: () => adminPassword, socket, notify }))
+        .catch(err => { console.warn('Calendario dell\'Avvento non disponibile:', err); });
+    }
+
     function logout() {
+      if (window.AdminAdvent) window.AdminAdvent.reset();
       adminPassword = null; menuItems = [];
       dashboard.classList.add('hidden');
       authWrap.classList.remove('hidden');
@@ -890,10 +973,10 @@
 
     /* ── UTILS ── */
     function escHtml(str) {
-      return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
     function escAttr(str) {
-      return (str || '').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+      return String(str == null ? '' : str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
     }
 
     function buildSubOptions(macro, current) {
