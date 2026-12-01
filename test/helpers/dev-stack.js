@@ -5,10 +5,10 @@ const path = require('path');
 const { createMock } = require('./mock-postgrest');
 const { BIRRE, MENU, SEED_PROMO_1, ADMIN_PW } = require('./harness');
 
-async function startStack({ port = 0, withAdvent = true } = {}) {
+async function startStack({ port = 0, withAdvent = true, birre = BIRRE } = {}) {
   const mock = createMock({
     seed: {
-      birre: BIRRE, menu_generale: MENU,
+      birre, menu_generale: MENU,
       advent_calendar_settings: withAdvent ? [{ id: 1 }] : [],
       advent_calendar_promotions: withAdvent ? [SEED_PROMO_1] : [],
     },
