@@ -135,16 +135,18 @@ async function initDB() {
     process.exit(1);
   }
 
-  // Upsert birre del SEED — aggiunge quelle mancanti, aggiorna le esistenti
+  // Birre del SEED — aggiunge SOLO quelle mancanti.
+  // Le birre già presenti non si toccano: prezzi, disponibilità, descrizioni e immagini modificati dal
+  // pannello admin devono sopravvivere ai riavvii e ai deploy (prima venivano riscritti con i valori del seed).
   // NON elimina birre aggiunte dall'admin tramite il pannello
   const { error: errBirre } = await supabase
     .from('birre')
-    .upsert(SEED_BIRRE, { onConflict: 'id', ignoreDuplicates: false });
+    .upsert(SEED_BIRRE, { onConflict: 'id', ignoreDuplicates: true });
   if (errBirre) {
     console.error('[DB] Upsert birre fallito:', errBirre.message);
     process.exit(1);
   }
-  logger.info(`Catalogo sincronizzato: ${SEED_BIRRE.length} birre dal seed.`);
+  logger.info(`Catalogo verificato: ${SEED_BIRRE.length} birre nel seed (aggiunte solo le mancanti).`);
 
   // Spine — inserisce solo se vuote (non sovrascrive cambio fusto admin)
   const { data: spineEsistenti } = await supabase.from('spine').select('numero_spina').limit(1);
