@@ -56,7 +56,7 @@ npm test
 
 ## Aspetto
 
-Colori piatti, un solo accento (il rosso del logo del pub), gli stessi font del menu (Oswald e Inter), angoli quasi quadrati; niente sfumature, ombre, neve, scintille o riflessi. Nelle caselle: **rossa** = da aprire adesso, **chiara** = già aperta, **scura** = non ancora, scaduta o vuota. I colori e i font sono variabili in cima a `public/advent.css` (`--adv-*`), indipendenti dalla pagina che ospita il calendario (menu o anteprima admin).
+Atmosfera natalizia fatta di forme e colori piatti: verde abete, crema e il rosso del logo del pub (l'unico accento), un festone di bandierine in cima al banner e alla finestra (`public/advent-festone.svg`), una striscia rossa e crema sulla scheda. Stessi font del menu (Oswald e Inter), angoli quasi quadrati; niente sfumature, ombre, neve, scintille o riflessi. Nelle caselle: **rossa** = da aprire adesso, **chiara** = già aperta, **verde** = non ancora, scaduta o vuota. I colori e i font sono variabili in cima a `public/advent.css` (`--adv-*`), indipendenti dalla pagina che ospita il calendario (menu o anteprima admin).
 
 ## Animazione d'apertura (GSAP)
 

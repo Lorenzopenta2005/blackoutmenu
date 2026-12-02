@@ -1,6 +1,6 @@
 /* ============================================================================
    BLACKOUT CHRISTMAS — Calendario dell'Avvento
-   Un solo sistema: colori piatti, un solo accento (il rosso del logo del pub), gli stessi font del menu
+   Un solo sistema: colori piatti, tre colori piatti: verde abete, crema e il rosso del logo del pub (l'unico accento), gli stessi font del menu
    (Oswald per titoli e numeri, Inter per il testo), angoli quasi quadrati, nessuna sfumatura, ombra o bagliore.
    Tutto è confinato a classi .adv-* / .door* così non tocca il resto del menu.
    ========================================================================== */
@@ -12,12 +12,12 @@
 :where(.adv-dialog, #adventEntry) *, :where(.adv-dialog, #adventEntry) *::before, :where(.adv-dialog, #adventEntry) *::after { box-sizing: border-box; }
 
 #adventEntry, .adv-dialog, .adv-toast {
-  --adv-bg: #0e0e0e;
-  --adv-panel: #161616;
-  --adv-tile: #1b1b1b;
-  --adv-line: rgba(255, 255, 255, 0.14);
-  --adv-ink: #f3efe8;
-  --adv-muted: #a9a49b;
+  --adv-bg: #0c2a20;          /* verde abete, piatto */
+  --adv-panel: #12372a;
+  --adv-tile: #164031;
+  --adv-line: rgba(243, 239, 232, 0.24);
+  --adv-ink: #f3efe8;         /* crema */
+  --adv-muted: #a9bbb0;
   --adv-accent: #e8000e;
   --adv-accent-hi: #f5101c;
   --adv-on-accent: #ffffff;
@@ -32,13 +32,17 @@
 .adv-brass { color: var(--adv-ink); }
 .adv-brass .k { display: inline-block; transform: scaleX(-1); margin-left: -0.08em; margin-right: 0.1em; color: var(--adv-accent); }
 
+/* festone: forme piatte a tre colori, lo stesso sul banner e in cima alla finestra */
+.adv-entry::before, .adv-sheet::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 26px; background: url('/advent-festone.svg') repeat-x left top / 60px 26px; pointer-events: none; }
+
 /* ── Ingresso nel menu ─────────────────────────────────────────────────── */
 #adventEntry { max-width: 760px; margin: 0 auto; padding: 0 14px; }
 #adventEntry:empty { display: none; }
-.adv-reserve #adventEntry:empty { display: block; min-height: 160px; margin-top: 4px; }
+.adv-reserve #adventEntry:empty { display: block; min-height: 236px; margin-top: 4px; }
+@media (min-width: 600px) { .adv-reserve #adventEntry:empty { min-height: 208px; } }
 
 .adv-entry {
-  margin-top: 6px; padding: 18px;
+  position: relative; margin-top: 6px; padding: 38px 18px 18px;
   display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center;
   border: 1px solid var(--adv-line); border-radius: var(--adv-r); color: var(--adv-ink); background: var(--adv-panel);
 }
@@ -85,9 +89,9 @@ body.adv-open { overflow: hidden; }
   opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s;
 }
 .adv-dialog.is-open { opacity: 1; visibility: visible; transition: opacity 0.25s; }
-.adv-sheet { position: relative; max-width: 640px; margin: 0 auto; padding: 14px 16px calc(36px + env(safe-area-inset-bottom)); }
+.adv-sheet { position: relative; max-width: 640px; margin: 0 auto; padding: 40px 16px calc(36px + env(safe-area-inset-bottom)); }
 .adv-head { position: relative; padding: 6px 56px 0 2px; }
-.adv-close { position: absolute; top: -2px; right: -4px; width: 48px; height: 48px; display: grid; place-items: center; font-size: 2rem; line-height: 1; color: var(--adv-ink); border-radius: var(--adv-r); }
+.adv-close { position: absolute; top: 0; right: -4px; width: 48px; height: 48px; display: grid; place-items: center; font-size: 2rem; line-height: 1; color: var(--adv-ink); border-radius: var(--adv-r); }
 .adv-close:hover { background: rgba(255, 255, 255, 0.08); }
 .adv-title { font-family: var(--adv-display); font-size: clamp(1.7rem, 7.4vw, 2.4rem); font-weight: 600; letter-spacing: 0.08em; line-height: 1.05; text-transform: uppercase; outline: none; }
 .adv-tag { margin-top: 8px; font-size: 1rem; line-height: 1.5; color: var(--adv-ink); }
@@ -97,7 +101,7 @@ body.adv-open { overflow: hidden; }
 
 /* ── Le caselle ────────────────────────────────────────────────────────── */
 .adv-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; }
-@media (min-width: 640px) { .adv-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } .adv-sheet { padding-top: 26px; } }
+@media (min-width: 640px) { .adv-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } }
 
 /* una casella = un riquadro. Rossa: da aprire adesso. Chiara: già aperta. Scura: non ancora, scaduta o vuota. */
 .door { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; perspective: 560px; cursor: pointer; border-radius: var(--adv-r); -webkit-tap-highlight-color: transparent; }
@@ -118,19 +122,19 @@ body.adv-open { overflow: hidden; }
 @keyframes adv-nudge { 25% { transform: translateX(-3px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1px); } }
 
 /* da aprire */
-.door--available .door__leaf { background: var(--adv-accent); border-color: var(--adv-accent); color: var(--adv-on-accent); }
+.door--available .door__leaf { background: var(--adv-accent); border: 2px solid var(--adv-ink); color: var(--adv-on-accent); }
 .door--available .door__tag { color: var(--adv-on-accent); }
 
 /* già aperta: il riquadro è chiaro, come una finestra con la luce accesa */
 .door--opened .door__room { background: var(--adv-ink); border-color: var(--adv-ink); }
-.door--opened .door__leaf { background: var(--adv-ink); border-color: var(--adv-ink); color: #161616; }
-.door--opened .door__tag { color: #4a4640; }
+.door--opened .door__leaf { background: var(--adv-ink); border-color: var(--adv-ink); color: var(--adv-bg); }
+.door--opened .door__tag { color: #3d5a4c; }
 
 /* scaduta: si può rivedere, ma è chiaramente passata */
 .door--expired .door__num { color: var(--adv-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 /* vuota: niente da scoprire */
 .door--unconfigured .door__leaf { background: var(--adv-bg); }
-.door--unconfigured .door__num { color: #6f6b64; }
+.door--unconfigured .door__num { color: #5f7d6e; }
 /* sorpresa presente ma prodotto non disponibile */
 .door--unavailable .door__leaf { border-color: var(--adv-accent); }
 .door--unavailable .door__tag { color: var(--adv-ink); }
@@ -149,18 +153,20 @@ body.adv-open { overflow: hidden; }
 .adv-skip { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 9; transform: translateX(-50%); min-height: 44px; padding: 8px 20px; border-radius: var(--adv-r); border: 1px solid var(--adv-line); background: var(--adv-panel); color: var(--adv-ink); font-size: 1rem; font-weight: 500; }
 
 /* ── La sorpresa ───────────────────────────────────────────────────────── */
-.adv-reveal { position: absolute; inset: 0; z-index: 6; display: none; overflow-y: auto; overscroll-behavior: contain; background: rgba(0, 0, 0, 0.86); }
+.adv-reveal { position: absolute; inset: 0; z-index: 6; display: none; overflow-y: auto; overscroll-behavior: contain; background: rgba(3, 16, 12, 0.88); }
 .adv-reveal.is-open { display: block; animation: adv-scrim 0.3s ease both; }
 @keyframes adv-scrim { from { opacity: 0; } }
 
 .adv-card {
-  position: relative; max-width: 440px; margin: clamp(18px, 6vh, 56px) auto 40px; padding: 24px 20px 20px; width: calc(100% - 28px); outline: none;
+  position: relative; overflow: hidden; max-width: 440px; margin: clamp(18px, 6vh, 56px) auto 40px; padding: 24px 20px 20px; width: calc(100% - 28px); outline: none;
   border-radius: var(--adv-r); border: 1px solid var(--adv-line); color: var(--adv-ink); background: var(--adv-panel);
 }
+/* striscia rossa e crema in cima: righe nette, nessuna sfumatura */
+.adv-card::before { content: ''; display: block; height: 8px; margin: -24px -20px 18px; background: repeating-linear-gradient(135deg, var(--adv-accent) 0 12px, var(--adv-ink) 12px 24px); }
 .adv-reveal.is-open .adv-card { animation: adv-card-in 0.4s var(--adv-ease) both; }
 @keyframes adv-card-in { from { opacity: 0; transform: translateY(14px); } }
 
-.adv-card__close { position: absolute; top: 6px; right: 6px; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--adv-r); font-size: 1.9rem; line-height: 1; color: var(--adv-ink); }
+.adv-card__close { position: absolute; top: 14px; right: 6px; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--adv-r); font-size: 1.9rem; line-height: 1; color: var(--adv-ink); }
 .adv-card__close:hover { background: rgba(255, 255, 255, 0.08); }
 .adv-card__when { padding-right: 44px; font-size: 0.875rem; color: var(--adv-muted); }
 .adv-card__ribbon { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: var(--adv-r); border: 1px solid var(--adv-line); font-size: 0.875rem; font-weight: 500; color: var(--adv-ink); }
