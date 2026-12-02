@@ -118,7 +118,7 @@ body.adv-open { overflow: hidden; }
 
 /* futura */
 .door--locked .door__num { color: var(--adv-muted); }
-.door--locked.is-nudge { animation: adv-nudge 0.4s ease; }
+.door--locked.is-nudge, .door--expired.is-nudge { animation: adv-nudge 0.4s ease; }
 @keyframes adv-nudge { 25% { transform: translateX(-3px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1px); } }
 
 /* da aprire */
@@ -131,6 +131,7 @@ body.adv-open { overflow: hidden; }
 .door--opened .door__tag { color: #3d5a4c; }
 
 /* scaduta: si può rivedere, ma è chiaramente passata */
+.door--expired { cursor: default; }
 .door--expired .door__num { color: var(--adv-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
 /* vuota: niente da scoprire */
 .door--unconfigured .door__leaf { background: var(--adv-bg); }
@@ -216,7 +217,7 @@ body.adv-open { overflow: hidden; }
 
 /* ── Movimento ridotto: stesso contenuto, nessuna animazione ───────────── */
 @media (prefers-reduced-motion: reduce) {
-  .adv-toast, .adv-reveal.is-open, .adv-reveal.is-open .adv-card, .door--locked.is-nudge { animation: none !important; }
+  .adv-toast, .adv-reveal.is-open, .adv-reveal.is-open .adv-card, .door--locked.is-nudge, .door--expired.is-nudge { animation: none !important; }
   .adv-dialog, .door.is-chosen, .adv-grid.is-focus .door:not(.is-chosen), .adv-btn { transition: none !important; }
   .adv-fx { display: none !important; }
 }

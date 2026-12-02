@@ -119,7 +119,7 @@
     const d = currentDoor(), c = ctx.cal;
     if (d && d.state === 'available') return { line: 'Scopri la sorpresa di oggi.', button: 'Apri la casella di oggi', open: true };
     if (d && d.state === 'locked' && d.unlocksAt) return { line: 'La sorpresa di oggi si apre alle ' + hm(d.unlocksAt, c.timezone) + '.', button: 'Apri il calendario' };
-    if (d && d.state === 'expired') return { line: 'La sorpresa di oggi è terminata. Rivedi quelle passate.', button: 'Apri il calendario' };
+    if (d && d.state === 'expired') return { line: 'La sorpresa di oggi è terminata.', button: 'Apri il calendario' };
     if (d && d.state === 'unavailable') return { line: 'La sorpresa di oggi non è disponibile al momento.', button: 'Apri il calendario' };
     return { line: 'Oggi la casella è vuota, ma il calendario ti aspetta.', button: 'Apri il calendario' };
   }
@@ -240,7 +240,7 @@
       case 'locked': return base + (d.unlocksAt ? 'si apre oggi alle ' + hm(d.unlocksAt, ctx.cal.timezone) + '.' : 'bloccata, si apre il ' + when + '.');
       case 'available': return base + (d.isToday ? 'oggi, ' : '') + 'da aprire.';
       case 'opened': return base + 'già aperta. Premi per rivedere la sorpresa.';
-      case 'expired': return base + 'promozione scaduta. Premi per rivederla.';
+      case 'expired': return base + 'promozione scaduta, non si può più aprire.';
       case 'unavailable': return base + 'sorpresa non disponibile al momento.';
       default: return base + 'nessuna sorpresa in questo giorno.';
     }
@@ -252,7 +252,7 @@
     const b = el('button', 'door door--' + cls);
     b.type = 'button'; b.dataset.day = d.day; b.dataset.state = d.state;
     if (d.isToday) b.classList.add('door--today');
-    if (d.state === 'locked') b.setAttribute('aria-disabled', 'true');
+    if (d.state === 'locked' || d.state === 'expired') b.setAttribute('aria-disabled', 'true');
     b.setAttribute('aria-label', doorLabel(d, cls));
     const tag = { available: d.isToday ? 'oggi' : 'ancora valida', opened: 'aperta', expired: 'scaduta', unavailable: 'non disponibile' }[cls];
     b.append(el('span', 'door__room'));
@@ -317,7 +317,8 @@
   /* ── apertura di una casella ─────────────────────────────────────────── */
   function nudge(d, btn) {
     const when = longDate(d.date);
-    say(d.unlocksAt ? 'Questa casella si apre oggi alle ' + hm(d.unlocksAt, ctx.cal.timezone) + '.' : 'Questa casella si apre il ' + when + '.');
+    if (d.state === 'expired') say('Questa promozione è scaduta: valeva solo il ' + when + '.');
+    else say(d.unlocksAt ? 'Questa casella si apre oggi alle ' + hm(d.unlocksAt, ctx.cal.timezone) + '.' : 'Questa casella si apre il ' + when + '.');
     if (btn && !prefersReduced()) { btn.classList.remove('is-nudge'); void btn.offsetWidth; btn.classList.add('is-nudge'); }
   }
 
@@ -325,7 +326,7 @@
     if (busy || !ctx.cal) return;
     const d = doorOf(day); if (!d) return;
     const btn = nodes.grid.querySelector('[data-day="' + day + '"]');
-    if (d.state === 'locked') return nudge(d, btn);
+    if (d.state === 'locked' || d.state === 'expired') return nudge(d, btn);      // future e scadute non si aprono
     if (d.state === 'unconfigured') return showNote(d, btn, 'Nessuna sorpresa in questo giorno', d.isToday ? 'Per oggi non c\'è una promozione in programma. Il menu ti aspetta qui sotto, come sempre.' : 'Per questa data non è stata pubblicata nessuna promozione.');
     if (d.state === 'unavailable') return showNote(d, btn, 'Sorpresa non disponibile', 'Il prodotto di questa promozione non è disponibile in questo momento. Riprova più tardi.');
 
