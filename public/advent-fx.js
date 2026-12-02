@@ -54,7 +54,7 @@
         .fromTo(bloom, { scale: 0.2, opacity: 0 }, { scale: 3.4, opacity: 1, duration: 1.5 }, 0.3)
         .to(bloom, { opacity: 0.3, duration: 1.3, ease: 'sine.inOut' }, 1.2)
         .fromTo(rays, { opacity: 0, rotation: -8, scale: 0.6 }, { opacity: 0.7, rotation: 12, scale: 1.05, duration: 2.4, ease: 'power1.out' }, 0.45)
-        .to(leaf, { rotationY: -118, filter: 'brightness(0.55)', duration: 1.1, ease: 'power3.inOut' }, 0.45)
+        .to(leaf, { rotationY: 68, filter: 'brightness(0.6)', duration: 1.1, ease: 'power3.inOut' }, 0.45)
         .call(() => btn.classList.add('is-lit'), null, 0.7)
         .call(() => burst(layer, cx, cy), null, 0.95)
         .call(reveal, null, 1.55)

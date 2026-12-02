@@ -186,56 +186,14 @@
     .orario { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -6px 0 18px; font-size: 0.92rem; font-weight: 500; color: var(--text-2); }
     .orario svg { width: 16px; height: 16px; color: var(--red); flex-shrink: 0; }
 
-    /* ── LISTA DA MOSTRARE AL CAMERIERE ── */
-    .add { flex-shrink: 0; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; margin: -8px 0; border-radius: 50%; border: 1.5px solid rgba(232, 0, 14, 0.55); font-family: var(--display); font-size: 1.6rem; font-weight: 500; transition: background 0.15s, border-color 0.15s, transform 0.15s; }
-    .add.in-lista, .price-chip.in-lista .add-n { background: var(--red); border-color: var(--red); color: #fff; }
-    .add:active, .price-chip:active { transform: scale(0.94); }
-    .wine-prices .price-chip { position: relative; padding-right: 50px; text-align: left; transition: border-color 0.15s, transform 0.15s; }
-    .price-chip .add-n { position: absolute; top: 50%; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; transform: translateY(-50%); border-radius: 50%; border: 1.5px solid rgba(232, 0, 14, 0.55); font-family: var(--display); font-size: 1.05rem; font-weight: 600; }
-    .price-chip.in-lista { border-color: var(--red); }
-
-    .barra-lista {
-      position: fixed; left: 50%; bottom: 0; z-index: 30; width: min(100% - 24px, 600px); min-height: 62px; margin-bottom: calc(12px + env(safe-area-inset-bottom));
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 18px; border-radius: 16px;
-      background: var(--red); color: #fff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 6px 22px var(--red-glow);
-      transform: translate(-50%, calc(100% + 24px)); visibility: hidden; transition: transform 0.25s ease, visibility 0s 0.25s;
-    }
-    .con-lista .barra-lista { transform: translate(-50%, 0); visibility: visible; transition: transform 0.25s ease; }
-    body.con-lista { padding-bottom: 92px; }
-    .barra-info { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; font-size: 0.85rem; font-weight: 600; }
-    .barra-info b { font-family: var(--display); font-size: 1.3rem; font-weight: 600; }
-    .barra-cta { font-family: var(--display); font-size: 1.08rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-
-    .foglio { position: fixed; inset: 0; z-index: 90; overflow-y: auto; background: var(--bg); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
-    .foglio.open { opacity: 1; visibility: visible; transition: opacity 0.2s; }
-    body.foglio-aperto { overflow: hidden; }
-    .foglio-box { max-width: 600px; margin: 0 auto; padding: 14px 16px calc(28px + env(safe-area-inset-bottom)); }
-    .foglio-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .foglio-top h2 { font-family: var(--display); font-size: 1.5rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
-    .foglio-chiudi { width: 48px; height: 48px; font-size: 2.2rem; line-height: 1; }
-    .foglio-avviso { margin: 8px 0 6px; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255, 176, 32, 0.45); background: rgba(255, 176, 32, 0.08); font-size: 1rem; }
-    .foglio-avviso b { color: var(--gold); }
-    .lista-gruppo { margin: 22px 0 2px; font-family: var(--display); font-size: 0.95rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
-    /* scritte grandi: il cameriere le legge dal telefono del cliente, spesso a un braccio di distanza */
-    .lista-riga { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--border); }
-    .lista-n { min-width: 2.1em; font-family: var(--display); font-size: 1.6rem; font-weight: 600; color: var(--price); }
-    .lista-nome { min-width: 0; }
-    .lista-nome b { display: block; font-family: var(--display); font-size: 1.4rem; font-weight: 500; line-height: 1.15; letter-spacing: 0.03em; text-transform: uppercase; overflow-wrap: anywhere; }
-    .lista-nome span { font-size: 0.9rem; color: var(--muted); }
-    .passo { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-2); font-size: 1.4rem; line-height: 1; }
-    .foglio-totale { display: flex; justify-content: space-between; align-items: baseline; margin-top: 16px; font-family: var(--display); font-size: 1.3rem; letter-spacing: 0.1em; text-transform: uppercase; }
-    .foglio-totale b { font-size: 1.6rem; letter-spacing: 0; color: var(--price); }
-    .foglio-svuota { display: block; min-height: 44px; margin: 24px auto 0; padding: 10px 22px; border: 1px solid var(--border-2); border-radius: 999px; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
     /* foto a banner: sfuma leggera nel fondo e nome + prezzo ci si appoggiano sopra, così foto, titolo e descrizione sono un blocco unico */
     .banner { position: relative; margin-bottom: 8px; }
     .item-photo { display: block; width: 100%; height: clamp(210px, 58vw, 300px); border-radius: 16px 16px 0 0; overflow: hidden;
       -webkit-mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.6) 80%, transparent 100%);
       mask-image: linear-gradient(to bottom, #000 55%, rgba(0, 0, 0, 0.6) 80%, transparent 100%); }
     .item-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    /* il titolo lascia passare il tocco alla foto (si apre grande), il + invece resta cliccabile */
+    /* il titolo lascia passare il tocco alla foto (si apre grande) */
     .banner .item-head { position: absolute; left: 2px; right: 2px; bottom: 4px; pointer-events: none; }
-    .banner .add { pointer-events: auto; }
-    .banner .add:not(.in-lista) { background: rgba(5, 5, 5, 0.7); }
     .banner .item-name { font-size: 1.5rem; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95); }
     .banner .item-price { font-size: 1.4rem; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95); }
     .banner-tags { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
@@ -333,25 +291,6 @@
   <div class="modal" id="modal">
     <button class="modal-close" id="modalClose" aria-label="Chiudi">×</button>
     <img id="modalImg" src="" alt="">
-  </div>
-
-  <!-- Lista per il cameriere: la barra compare solo quando c'è qualcosa dentro -->
-  <button class="barra-lista" id="barraLista" type="button">
-    <span class="barra-info"><span id="barraConteggio"></span><b id="barraTotale"></b></span>
-    <span class="barra-cta">Mostra al cameriere ›</span>
-  </button>
-
-  <div class="foglio" id="lista" role="dialog" aria-modal="true" aria-labelledby="listaTitolo">
-    <div class="foglio-box">
-      <div class="foglio-top">
-        <h2 id="listaTitolo">La tua lista</h2>
-        <button class="foglio-chiudi" id="listaChiudi" aria-label="Chiudi">×</button>
-      </div>
-      <p class="foglio-avviso"><b>Non è un ordine.</b> Mostra questa lista al cameriere quando passa al tavolo.</p>
-      <div id="listaCorpo"></div>
-      <div class="foglio-totale"><span>Totale</span><b id="listaTotale"></b></div>
-      <button class="foglio-svuota" id="listaSvuota">Svuota lista</button>
-    </div>
   </div>
 
   <script src="/menu-config.js"></script>
@@ -497,7 +436,6 @@
       if (animate) main.querySelectorAll('article').forEach((a, i) => { a.style.animationDelay = Math.min(i, 10) * 35 + 'ms'; });
       // aggiornamento live: il cliente resta dov'era invece di saltare in alto
       if (!animate) window.scrollTo(0, y);
-      aggiornaLista();
     }
 
     /* ── Birre ── */
@@ -696,10 +634,15 @@
       const desc = item.macro_category === 'Drink' ? testo.trim() : MenuConfig.formatDescription(testo);
       if (desc) info.append(descrizione(desc, item.macro_category === 'Cucina'));
 
-      // vini: si tocca direttamente "Calice" o "Bottiglia" per metterli in lista
+      // vini: prezzo al calice e in bottiglia
       if (vino) {
+        const pv = prezziVino(item.description) || {};
         const prices = el('div', 'wine-prices');
-        vociDi(item).forEach(v => prices.append(bottoneLista('price-chip', v, el('small', null, v.formato), el('b', null, eur(v.prezzo)))));
+        [['calice', pv.calice], ['bottiglia', pv.bottiglia]].filter(([, pr]) => pr != null).forEach(([formato, pr]) => {
+          const chip = el('div', 'price-chip');
+          chip.append(el('small', null, formato), el('b', null, eur(pr)));
+          prices.append(chip);
+        });
         info.append(prices);
       }
 
@@ -711,8 +654,8 @@
       row.append(info);
 
       const tags = [badgeEl, noModifiche && el('span', 'item-tag', 'Senza modifiche')].filter(Boolean);
-      // prezzo sempre a destra del nome, poi il + per la lista (le salse no: il loro prezzo resta nascosto)
-      if (price) head.append(price, bottoneLista('add', vociDi(item)[0]));
+      // prezzo sempre a destra del nome (le salse no: il loro prezzo resta nascosto)
+      if (price) head.append(price);
       if (!item.immagine_url) { info.prepend(...tags); return row; }
 
       // con foto: banner in cima con le etichette nell'angolo e nome + prezzo appoggiati sulla sfumatura
@@ -743,123 +686,8 @@
       return p;
     }
 
-    /* ── Lista da mostrare al cameriere ──
-       Non è un ordine e non va al server: resta solo su questo telefono. */
-    const LISTA_KEY = 'blackout-lista';
-    const LISTA_SCADE = 6 * 3600e3;   // la lista di un'altra sera non deve ricomparire
-    let lista = new Map();             // voce → quantità, in ordine di aggiunta
-    try {
-      const s = JSON.parse(localStorage.getItem(LISTA_KEY));
-      if (s && Date.now() - s.t < LISTA_SCADE) lista = new Map(s.voci);
-    } catch (e) { /* storage bloccato o dati rovinati: si parte da una lista vuota */ }
-    function salvaLista() {
-      try { localStorage.setItem(LISTA_KEY, JSON.stringify({ t: Date.now(), voci: [...lista] })); } catch (e) { /* resta solo in memoria */ }
-    }
-
-    // cosa si può mettere in lista: i vini al calice e in bottiglia, il resto a prezzo unico
-    function vociDi(item) {
-      const v = prezziVino(item.description);
-      if (!v) return [{ key: String(item.id), nome: item.name, prezzo: item.price }];
-      return [['calice', v.calice], ['bottiglia', v.bottiglia]].filter(([, p]) => p != null)
-        .map(([formato, p]) => ({ key: item.id + ':' + formato, nome: item.name + ' · ' + formato, prezzo: p, formato }));
-    }
-    // le voci salvate con nome e prezzo di adesso; un prodotto tolto dal menu sparisce anche dalla lista
-    function vociLista() {
-      const tutte = new Map();
-      (state.menu || []).forEach(i => vociDi(i).forEach(v => tutte.set(v.key, { ...v, cucina: i.macro_category === 'Cucina' })));
-      return [...lista].filter(([k]) => tutte.has(k)).map(([k, n]) => ({ ...tutte.get(k), n }));
-    }
-    // conti in centesimi: 1,10 × 3 deve fare 3,30 e non 3,3000000000000003
-    const cent = v => Math.round(Number(v) * 100);
-    const totaleCent = voci => voci.reduce((s, v) => s + cent(v.prezzo) * v.n, 0);
-    console.assert(totaleCent([{ prezzo: 1.1, n: 3 }, { prezzo: 0.5, n: 1 }]) === 380, 'totale lista sbagliato');
-
-    function cambia(key, d) {
-      const n = (lista.get(key) || 0) + d;
-      if (n > 0) lista.set(key, n); else lista.delete(key);
-      salvaLista();
-      aggiornaLista();
-    }
-
-    function bottoneLista(cls, voce, ...contenuto) {
-      const b = el('button', cls);
-      b.dataset.voce = voce.key;
-      b.dataset.nome = voce.nome;
-      b.append(...contenuto, el('span', 'add-n'));
-      b.addEventListener('click', () => cambia(voce.key, 1));
-      statoBottone(b);
-      return b;
-    }
-    function statoBottone(b) {
-      const n = lista.get(b.dataset.voce) || 0;
-      b.classList.toggle('in-lista', n > 0);
-      b.querySelector('.add-n').textContent = n || '+';
-      b.setAttribute('aria-label', 'Aggiungi alla lista: ' + b.dataset.nome + (n ? ', ' + n + ' in lista' : ''));
-    }
-
-    function aggiornaLista() {
-      const voci = vociLista();
-      const pezzi = voci.reduce((s, v) => s + v.n, 0);
-      const totale = eur(totaleCent(voci) / 100);
-      document.body.classList.toggle('con-lista', pezzi > 0);
-      $('barraConteggio').textContent = pezzi + (pezzi === 1 ? ' prodotto' : ' prodotti');
-      $('barraTotale').textContent = totale;
-      document.querySelectorAll('[data-voce]').forEach(statoBottone);
-      if (!$('lista').classList.contains('open')) return;
-      if (!pezzi) return chiudiLista();
-      // ridisegnando il foglio il fuoco tornerebbe in cima: lo rimettiamo sul tasto appena usato
-      const fuoco = document.activeElement && document.activeElement.dataset.passo;
-      renderFoglio(voci, totale);
-      const tasto = fuoco && $('listaCorpo').querySelector('[data-passo="' + CSS.escape(fuoco) + '"]');
-      if (tasto) tasto.focus();
-    }
-
-    function renderFoglio(voci, totale) {
-      const corpo = $('listaCorpo');
-      corpo.replaceChildren();
-      [['Cucina', true], ['Da bere', false]].forEach(([titolo, cucina]) => {
-        const gruppo = voci.filter(v => v.cucina === cucina);
-        if (!gruppo.length) return;
-        corpo.append(el('h3', 'lista-gruppo', titolo));
-        gruppo.forEach(v => {
-          const riga = el('div', 'lista-riga');
-          const nome = el('div', 'lista-nome');
-          nome.append(el('b', null, v.nome), el('span', null, eur(cent(v.prezzo) * v.n / 100)));
-          riga.append(el('span', 'lista-n', v.n + '×'), nome);
-          [['−', -1, 'Togli uno: '], ['+', 1, 'Aggiungi uno: ']].forEach(([segno, d, label]) => {
-            const b = el('button', 'passo', segno);
-            b.dataset.passo = v.key + '|' + d;
-            b.setAttribute('aria-label', label + v.nome);
-            b.addEventListener('click', () => cambia(v.key, d));
-            riga.append(b);
-          });
-          corpo.append(riga);
-        });
-      });
-      $('listaTotale').textContent = totale;
-    }
-
-    // con il foglio aperto il resto della pagina non si raggiunge (né col dito né con la tastiera)
-    function bloccaPagina(si) {
-      document.body.classList.toggle('foglio-aperto', si);
-      document.querySelectorAll('body > :not(#lista)').forEach(n => { n.inert = si; });
-    }
-    function apriLista() {
-      $('lista').classList.add('open');
-      bloccaPagina(true);
-      aggiornaLista();
-      $('listaChiudi').focus();
-    }
-    function chiudiLista() {
-      if (!$('lista').classList.contains('open')) return;
-      $('lista').classList.remove('open');
-      bloccaPagina(false);
-      $('barraLista').focus();
-    }
-    $('barraLista').addEventListener('click', apriLista);
-    $('listaChiudi').addEventListener('click', chiudiLista);
-    $('lista').addEventListener('click', e => { if (e.target === $('lista')) chiudiLista(); });
-    $('listaSvuota').addEventListener('click', () => { lista.clear(); salvaLista(); aggiornaLista(); });
+    // la vecchia «lista per il cameriere» non esiste più: si butta quella rimasta sul telefono
+    try { localStorage.removeItem('blackout-lista'); } catch (e) { /* storage bloccato */ }
 
     /* ── Modal foto ── */
     function openModal(src, alt) {
@@ -869,7 +697,7 @@
     }
     function closeModal() { $('modal').classList.remove('open'); }
     $('modal').addEventListener('click', e => { if (e.target !== $('modalImg')) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); chiudiLista(); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
     /* ── Live (Socket.io) ── */
     const socket = io();
@@ -888,7 +716,7 @@
       });
     });
     socket.on('menu_lattine_aggiornato', d => { state.lattine = d || []; if (tab === 'birre' && sub.birre === 'lattina') renderLattineList(); });
-    socket.on('menu_aggiornato', d => { state.menu = d || []; if (tab !== 'birre') render(); else aggiornaLista(); });
+    socket.on('menu_aggiornato', d => { state.menu = d || []; if (tab !== 'birre') render(); });
 
     /* ── Primo caricamento (se il socket arriva prima, non sovrascrive) ── */
     [['spine', '/api/spine'], ['lattine', '/api/lattine'], ['menu', '/api/menu']].forEach(([key, url]) => {
