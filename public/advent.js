@@ -11,7 +11,7 @@
   const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
   const REDUCED = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false, addEventListener() {} };
   const ICON_LOCK = '<svg class="door__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
-  const ICON_DOOR = '<svg class="adv-entry__door" viewBox="0 0 54 72" aria-hidden="true"><defs><radialGradient id="advL" cx="55%" cy="62%" r="70%"><stop offset="0" stop-color="#ffd592"/><stop offset=".45" stop-color="#e8913a"/><stop offset="1" stop-color="#3a1809"/></radialGradient></defs><path d="M4 70V27C4 13 14 3 27 3s23 10 23 24v43z" fill="url(#advL)" stroke="#d8bd86" stroke-opacity=".7"/><path d="M4 70V27C4 17 8 9 15 6v58z" fill="#1c1b22" stroke="#d8bd86" stroke-opacity=".6"/><circle cx="12" cy="40" r="1.6" fill="#d8bd86"/><circle cx="35" cy="56" r="1.6" fill="#fff3d2"/></svg>';
+  const ICON_DOOR = '<svg class="adv-entry__door" viewBox="0 0 48 64" aria-hidden="true"><rect width="48" height="64" fill="#e8000e"/><rect x="15" y="9" width="26" height="46" fill="#f3efe8"/><path d="M15 9 7 14v45l8-4z" fill="#8f000a"/></svg>';
 
   /* ── utilità ─────────────────────────────────────────────────────────── */
   const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@
   let ctx = live;
   let offset = 0;                         // differenza orologio server − orologio telefono, solo per programmare i timer
   let refreshTimer = null, dialog = null, nodes = null, openedFrom = null, busy = false, onDialogClose = null;
-  let entrySnow = null, dialogSnow = null, toastShown = false, opening = null;   // opening = { finish, cancel } mentre una porta si sta aprendo
+  let toastShown = false, opening = null;   // opening = { finish, cancel } mentre una porta si sta aprendo
   const loadedFonts = { done: false };
   let fx = null, fxPromise = null;       // effetti GSAP (opzionali): se non si caricano resta l'animazione di base
   const fxOn = () => !!(fx && !prefersReduced());
@@ -104,45 +104,9 @@
     return active.length ? active[active.length - 1] : doors.find(d => d.isToday);
   };
 
-  function loadFonts() {
-    if (loadedFonts.done) return; loadedFonts.done = true;
-    const l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600&display=swap';
-    document.head.appendChild(l);
-  }
-
-  /* ── neve leggera (si ferma quando la pagina non si vede) ────────────── */
-  function Snow(canvas, max) {
-    const c = canvas.getContext('2d');
-    let flakes = [], raf = 0, running = false, w = 0, h = 0;
-    function size() {
-      const r = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      w = canvas.width = Math.max(1, Math.round(r.width * dpr)); h = canvas.height = Math.max(1, Math.round(r.height * dpr));
-      const n = Math.min(max, Math.round((r.width * r.height) / 14000));
-      flakes = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: (0.6 + Math.random() * 1.5) * dpr, v: (0.12 + Math.random() * 0.34) * dpr, d: Math.random() * 6.28, s: 0.15 + Math.random() * 0.45 }));
-    }
-    function frame() {
-      if (!running) return;
-      c.clearRect(0, 0, w, h);
-      for (const f of flakes) {
-        f.y += f.v; f.d += 0.012; f.x += Math.sin(f.d) * f.s;
-        if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
-        c.fillStyle = 'rgba(255,244,222,' + (0.18 + f.r / 7).toFixed(2) + ')';
-        c.beginPath(); c.arc(f.x, f.y, f.r, 0, 6.283); c.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-    return {
-      start() { if (running || prefersReduced() || document.hidden) return; size(); running = true; raf = requestAnimationFrame(frame); },
-      stop() { running = false; cancelAnimationFrame(raf); c.clearRect(0, 0, w, h); },
-      get running() { return running; },
-    };
-  }
-
   /* ── ingresso nel menu ───────────────────────────────────────────────── */
   function brandTitle(text, parent) {
-    // "BLACKOUT CHRISTMAS" → la K ribaltata e rossa del logo del pub, il resto in ottone
+    // "BLACKOUT CHRISTMAS" → la K ribaltata e rossa del logo del pub
     const m = /^(BLAC)K(OUT)(.*)$/i.exec(text || '');
     if (!m) { parent.textContent = text; return; }
     parent.append(m[1].toUpperCase());
@@ -166,10 +130,7 @@
     const sig = [c.title, c.tagline, copy.line, copy.button].join('|');
     if (host.dataset.sig === sig && host.firstChild) return;      // niente ridisegni inutili: nessun salto di layout
     host.dataset.sig = sig;
-    loadFonts();
     const box = el('section', 'adv-entry'); box.setAttribute('aria-label', c.title);
-    const snow = el('canvas', 'adv-snow'); snow.setAttribute('aria-hidden', 'true');
-    box.append(snow);
     const ornament = el('div'); ornament.innerHTML = ICON_DOOR; ornament.style.position = 'relative';
     const text = el('div', 'adv-entry__text');
     const h = el('h2', 'adv-entry__title adv-brass'); brandTitle(c.title, h);
@@ -178,30 +139,13 @@
     btn.addEventListener('click', () => openCalendar({ autoOpenToday: !!copy.open, opener: btn }));
     box.append(ornament.firstChild, text, btn);
     host.replaceChildren(box);
-    if (entrySnow) entrySnow.stop();
-    entrySnow = Snow(snow, 26);
-    watchEntrySnow(box);
     store.set('bo-adv-v', String(Date.now()));
     document.documentElement.classList.remove('adv-reserve');
-  }
-
-  let entryObserver = null, entryVisible = true;
-  function watchEntrySnow(box) {
-    if (entryObserver) entryObserver.disconnect();
-    if (typeof IntersectionObserver !== 'function') { entrySnow.start(); return; }
-    entryObserver = new IntersectionObserver(es => { entryVisible = es[0].isIntersecting; syncSnow(); }, { threshold: 0.05 });
-    entryObserver.observe(box);
-  }
-  function syncSnow() {
-    const dialogOpen = dialog && dialog.classList.contains('is-open');
-    if (entrySnow) { if (entryVisible && !dialogOpen && !document.hidden) entrySnow.start(); else entrySnow.stop(); }
-    if (dialogSnow) { if (dialogOpen && !document.hidden) dialogSnow.start(); else dialogSnow.stop(); }
   }
 
   function hideEntry() {
     const host = $('adventEntry');
     if (host) { host.replaceChildren(); delete host.dataset.sig; }
-    if (entrySnow) entrySnow.stop();
     document.documentElement.classList.remove('adv-reserve');
     store.del('bo-adv-v');
     removeToast();
@@ -234,7 +178,6 @@
     if (dialog) return;
     dialog = el('div', 'adv-dialog'); dialog.id = 'advDialog';
     dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.setAttribute('aria-labelledby', 'advTitle');
-    const snow = el('canvas', 'adv-snow'); snow.setAttribute('aria-hidden', 'true');
     const sheet = el('div', 'adv-sheet');
     const head = el('header', 'adv-head');
     const close = el('button', 'adv-close', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Chiudi il calendario e torna al menu');
@@ -247,10 +190,9 @@
     sheet.append(head, hint, grid, foot);
     const reveal = el('div', 'adv-reveal');
     const fx = el('div', 'adv-fx'); fx.setAttribute('aria-hidden', 'true');
-    dialog.append(snow, sheet, reveal, fx);
+    dialog.append(sheet, reveal, fx);
     document.body.append(dialog);
-    nodes = { sheet, head, close, title, tag, hint, grid, reveal, fx, snow };
-    dialogSnow = Snow(snow, 40);
+    nodes = { sheet, head, close, title, tag, hint, grid, reveal, fx };
 
     close.addEventListener('click', () => closeCalendar());
     grid.addEventListener('click', e => { const b = e.target.closest('.door'); if (b) activate(+b.dataset.day); });
@@ -339,7 +281,6 @@
   }
 
   function showDialog(opener) {
-    loadFonts();
     loadFx();
     buildDialog();
     syncFxClass();
@@ -352,7 +293,6 @@
     dialog.scrollTop = 0;
     dialog.classList.add('is-open');
     try { history.pushState({ boAdv: 1 }, ''); } catch (e) { /* ok */ }
-    syncSnow();
     requestAnimationFrame(() => nodes.title.focus({ preventScroll: true }));
   }
 
@@ -366,7 +306,6 @@
     nodes.reveal.classList.remove('is-open'); nodes.reveal.replaceChildren(); nodes.fx.replaceChildren(); nodes.sheet.inert = false;
     const skip = document.querySelector('.adv-skip'); if (skip) skip.remove();
     setInertOthers(false);
-    syncSnow();
     busy = false;
     const back = onDialogClose; onDialogClose = null;
     if (back) back();
@@ -410,26 +349,8 @@
     busy = false;
   }
 
-  function sparks(btn) {
-    if (prefersReduced()) return;
-    const r = btn.getBoundingClientRect(), cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.58;
-    for (let i = 0; i < 22; i++) {
-      const s = el('span', 'adv-spark' + (i % 4 === 0 ? ' adv-spark--star' : ''));
-      s.style.left = cx + 'px'; s.style.top = cy + 'px';
-      nodes.fx.append(s);
-      const a = Math.random() * Math.PI * 2, dist = 40 + Math.random() * 120, dx = Math.cos(a) * dist, dy = Math.sin(a) * dist - 30 - Math.random() * 40;
-      const an = s.animate([
-        { transform: 'translate(0,0) scale(.4)', opacity: 0 },
-        { transform: 'translate(' + dx * 0.4 + 'px,' + dy * 0.4 + 'px) scale(1)', opacity: 1, offset: 0.25 },
-        { transform: 'translate(' + dx + 'px,' + (dy + 24) + 'px) scale(.2)', opacity: 0 },
-      ], { duration: 1000 + Math.random() * 900, easing: 'cubic-bezier(.2,.7,.3,1)', delay: Math.random() * 160 });
-      an.onfinish = () => s.remove();
-    }
-  }
-
   /**
-   * La sequenza di apertura: 1 la porta si illumina, 2 luce dorata sui bordi, 3 la porta si apre in 3D,
-   * 4 scintille discrete, 5 la scheda appare. Un tocco (o il pulsante «Salta») la porta subito alla fine.
+   * La sequenza di apertura: 1 la porta si apre verso l'interno e dentro si accende la luce, 2 la scheda appare. Un tocco (o il pulsante «Salta») la porta subito alla fine.
    */
   function playOpening(btn, view, d) {
     return new Promise(resolve => {
@@ -470,7 +391,6 @@
         btn.classList.add('is-lit');
         anims.push(leaf.animate([{ transform: 'rotateY(0deg)', filter: 'brightness(1)' }, { transform: 'rotateY(68deg)', filter: 'brightness(.6)' }], { duration: 950, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' }));
       }, 380));
-      timers.push(setTimeout(() => sparks(btn), 800));
       timers.push(setTimeout(show, 1750));
     });
   }
@@ -659,7 +579,6 @@
 
   document.addEventListener('visibilitychange', () => {
     document.documentElement.classList.toggle('adv-paused', document.hidden);
-    syncSnow();
     if (!document.hidden && live.cal) refresh();
   });
 
