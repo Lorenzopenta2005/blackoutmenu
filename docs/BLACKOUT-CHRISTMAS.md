@@ -54,6 +54,14 @@ npm test
 
 56 test automatici (logica, fusi/ora legale, mezzanotte, API, sicurezza, tempo reale su due client, DB lento/non raggiungibile). Usano un finto PostgREST in memoria: non toccano nessun database vero.
 
+## Animazione d'apertura (GSAP)
+
+L'apertura della porta usa [GSAP](https://gsap.com) 3.15 (licenza gratuita «Standard no charge», uso commerciale incluso), salvata in `public/vendor/gsap.min.js` e caricata **solo quando si apre il calendario**: circa 28 KB compressi, niente per chi non lo apre. Gli effetti stanno in `public/advent-fx.js`.
+
+- Se GSAP non si carica, la connessione è lenta (risparmio dati / 2G) o il telefono chiede meno movimento (`prefers-reduced-motion`), si usa l'animazione di base, già presente in `public/advent.js`: il calendario funziona uguale.
+- Il prezzo che «scende» da €6,00 a €3,00 è solo decorazione: gli screen reader leggono subito il prezzo finale.
+- Per aggiornare la libreria: sostituisci `public/vendor/gsap.min.js` con la nuova `dist/gsap.min.js` del pacchetto npm `gsap`.
+
 ## Limiti noti
 
 - **Il controllo dell'età è solo sul dispositivo** («Hai almeno 18 anni?»): è un avviso di responsabilità, non una verifica. La vendita di alcolici resta gestita al banco, come sempre.

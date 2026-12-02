@@ -5,12 +5,12 @@ const path = require('path');
 const { createMock } = require('./mock-postgrest');
 const { BIRRE, MENU, SEED_PROMO_1, ADMIN_PW } = require('./harness');
 
-async function startStack({ port = 0, withAdvent = true, birre = BIRRE } = {}) {
+async function startStack({ port = 0, withAdvent = true, birre = BIRRE, promos = [SEED_PROMO_1] } = {}) {
   const mock = createMock({
     seed: {
       birre, menu_generale: MENU,
       advent_calendar_settings: withAdvent ? [{ id: 1 }] : [],
-      advent_calendar_promotions: withAdvent ? [SEED_PROMO_1] : [],
+      advent_calendar_promotions: withAdvent ? promos : [],
     },
   });
   if (!withAdvent) { mock.dropTable('advent_calendar_settings'); mock.dropTable('advent_calendar_promotions'); }
@@ -36,5 +36,5 @@ async function startStack({ port = 0, withAdvent = true, birre = BIRRE } = {}) {
 module.exports = { startStack };
 
 if (require.main === module) {
-  startStack({ port: Number(process.env.PORT) || 3456 }).then(s => { console.log('PRONTO ' + s.url + s.adminPath); }).catch(e => { console.error(e.message); process.exit(1); });
+  startStack({ port: Number(process.env.PORT) || 3456, promos: process.env.PROMO_DAY ? [{ ...SEED_PROMO_1, id: 'p-test', calendar_day: Number(process.env.PROMO_DAY) }] : [SEED_PROMO_1] }).then(s => { console.log('PRONTO ' + s.url + s.adminPath); }).catch(e => { console.error(e.message); process.exit(1); });
 }
