@@ -324,7 +324,12 @@ module.exports = function setupAdvent({
     try {
       const snap = await requireReady();
       const next = core.validateSettingsInput(req.body, snap.settings);
-      const { error } = await supabase.from(T_SETTINGS).upsert({ id: 1, ...core.settingsToRow(next) }, { onConflict: 'id' });
+      // la colonna degli orari per giorno esiste solo dopo aver rieseguito advent_calendar.sql: finché manca, il resto si salva lo stesso
+      const wantsWeekday = Object.keys(next.weekdayClosing || {}).length > 0 || Object.keys(snap.settings.weekdayClosing || {}).length > 0;
+      let { error } = await supabase.from(T_SETTINGS).upsert({ id: 1, ...core.settingsToRow(next, { withWeekday: wantsWeekday }) }, { onConflict: 'id' });
+      if (error && wantsWeekday && (error.code === 'PGRST204' || /weekday_closing/i.test(error.message || ''))) {
+        throw httpError(409, 'Per salvare gli orari per giorno esegui di nuovo supabase/advent_calendar.sql nell\'SQL Editor di Supabase (è sicuro rilanciarlo), poi riprova.');
+      }
       if (error) throw new Error(error.message);
       logger.info(`Calendario: impostazioni aggiornate (attivo=${next.enabled}, ${next.startDate} → ${next.endDate}, ${next.timezone})`);
       await afterAdminChange();

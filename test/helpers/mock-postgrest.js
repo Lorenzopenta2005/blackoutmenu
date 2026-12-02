@@ -113,10 +113,12 @@ function createMock({ seed = {} } = {}) {
       if (req.method === 'POST') {
         const list = (Array.isArray(body) ? body : [body]).map(r => withDefaults(table, r));
         const upsert = /resolution=merge-duplicates/.test(prefer);
+        const ignoreDup = /resolution=ignore-duplicates/.test(prefer);
         const onConflict = (url.searchParams.get('on_conflict') || pk[table] || 'id').split(',');
         const saved = [];
         for (const row of list) {
           const idx = tables[table].findIndex(x => onConflict.every(c => loose(x[c], row[c])));
+          if (ignoreDup && idx >= 0) continue;                       // ON CONFLICT DO NOTHING: la riga esistente resta com'è
           if (upsert && idx >= 0) { tables[table][idx] = { ...tables[table][idx], ...row, updated_at: new Date().toISOString() }; saved.push(tables[table][idx]); continue; }
           if (conflicts(table, row)) return err(res, 409, '23505', `duplicate key value violates unique constraint on ${table}`);
           if (idx >= 0 && !upsert) return err(res, 409, '23505', 'duplicate key');
