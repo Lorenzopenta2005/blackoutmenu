@@ -63,6 +63,17 @@
   let refreshTimer = null, dialog = null, nodes = null, openedFrom = null, busy = false, onDialogClose = null;
   let entrySnow = null, dialogSnow = null, toastShown = false, opening = null;   // opening = { finish, cancel } mentre una porta si sta aprendo
   const loadedFonts = { done: false };
+  let fx = null, fxPromise = null;       // effetti GSAP (opzionali): se non si caricano resta l'animazione di base
+  const fxOn = () => !!(fx && !prefersReduced());
+  function syncFxClass() { if (dialog) dialog.classList.toggle('adv-fx-on', fxOn()); }
+  function loadFx() {
+    if (fxPromise || prefersReduced()) return fxPromise;
+    const conn = navigator.connection;
+    if (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || ''))) return null;   // connessione lenta: niente file in più
+    const add = src => new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = src; sc.async = false; sc.onload = ok; sc.onerror = ko; document.head.appendChild(sc); });
+    fxPromise = add('/vendor/gsap.min.js').then(() => add('/advent-fx.js')).then(() => { fx = window.BlackoutAdventFX || null; syncFxClass(); }).catch(() => { fx = null; });
+    return fxPromise;
+  }
 
   live.source = { day: n => getJson(API + '/day/' + n).then(d => d.data) };
 
@@ -322,7 +333,9 @@
 
   function showDialog(opener) {
     loadFonts();
+    loadFx();
     buildDialog();
+    syncFxClass();
     removeToast();
     openedFrom = opener || document.activeElement;
     renderGrid(); say('');
@@ -384,6 +397,7 @@
       setAgeOk();
     }
     const replay = ctx.opened.has(day);
+    if (fxPromise && !fx) await Promise.race([fxPromise, wait(900)]);      // se gli effetti stanno ancora arrivando, un attimo di pazienza
     if (res.state === 'available' && !replay && !prefersReduced() && btn) await playOpening(btn, view, d);
     else { showCard(view, d, { animate: !prefersReduced() }); }
     busy = false;
@@ -414,7 +428,7 @@
     return new Promise(resolve => {
       const leaf = btn.querySelector('.door__leaf'), glow = btn.querySelector('.door__glow');
       const anims = [], timers = [];
-      let done = false;
+      let done = false, scene = null;
       nodes.grid.classList.add('is-focus'); btn.classList.add('is-chosen');
       const skip = el('button', 'adv-skip', 'Salta l\'animazione'); skip.type = 'button';
       dialog.append(skip);
@@ -426,32 +440,38 @@
         skip.remove();
         nodes.grid.classList.remove('is-focus');
       };
-      const finish = () => {
+      const show = () => {                                                // è il momento della scheda (fine animazione o «Salta»)
         if (done) return;
         cleanup();
         showCard(view, d, { animate: true });
         resolve();
       };
-      opening = { finish, cancel: () => { if (done) return; cleanup(); resolve(); } };
+      const finish = () => { if (done) return; if (scene) scene.finish(); else show(); };
+      opening = { finish, cancel: () => { if (done) return; if (scene) scene.cancel(); cleanup(); resolve(); } };
       skip.addEventListener('click', finish);
       // un tocco qualsiasi salta l'animazione (registrato un attimo dopo, per non raccogliere il tocco che l'ha avviata)
       const tap = () => finish();
       timers.push(setTimeout(() => nodes.sheet.addEventListener('click', tap), 250));
       anims.push({ finish: () => nodes.sheet.removeEventListener('click', tap) });
 
+      if (fxOn()) {
+        try { scene = fx.door({ btn, layer: nodes.fx, onReveal: show }); return; }
+        catch (e) { console.warn('effetti non disponibili, uso l\'animazione di base', e); scene = null; }
+      }
       anims.push(glow.animate([{ opacity: 0.4, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1.06)' }], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }));
       timers.push(setTimeout(() => {
         btn.classList.add('is-lit');
         anims.push(leaf.animate([{ transform: 'rotateY(0deg)', filter: 'brightness(1)' }, { transform: 'rotateY(-112deg)', filter: 'brightness(.55)' }], { duration: 950, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' }));
       }, 380));
       timers.push(setTimeout(() => sparks(btn), 800));
-      timers.push(setTimeout(finish, 1750));
+      timers.push(setTimeout(show, 1750));
     });
   }
 
   /* ── schede (sorpresa, messaggi, domanda sull'età) ───────────────────── */
   function openReveal(card) {
     nodes.reveal.replaceChildren(card);
+    if (fxOn()) { try { fx.card(card); } catch (e) { console.warn('animazione scheda non disponibile', e); card.style.visibility = ''; } }
     nodes.reveal.scrollTop = 0;
     nodes.reveal.classList.add('is-open');
     nodes.sheet.inert = true;
@@ -555,7 +575,11 @@
         pr.lines.forEach(l => {
           const row = el('div', 'adv-price__line');
           if (pr.lines.length > 1 && l.label) row.append(el('span', 'adv-price__label', l.label));
-          row.append(el('s', 'adv-price__old', eur(l.original)), el('b', 'adv-price__new', eur(l.final)));
+          const nv = el('b', 'adv-price__new');
+          const vis = el('span', null, eur(l.final)); vis.setAttribute('aria-hidden', 'true');       // la parte che «scende»
+          nv.append(vis, el('span', 'adv-sr', eur(l.final)));                                      // il valore giusto per gli screen reader
+          if (!past) { nv.dataset.from = l.original; nv.dataset.to = l.final; }
+          row.append(el('s', 'adv-price__old', eur(l.original)), nv);
           lines.append(row);
         });
         box.append(lines);

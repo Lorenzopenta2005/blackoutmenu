@@ -182,6 +182,17 @@ body.adv-open { overflow: hidden; }
 /* ── Effetti: scintille ────────────────────────────────────────────────── */
 .adv-fx { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
 .adv-spark { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: #fff0c4; box-shadow: 0 0 8px 2px rgba(255, 200, 110, 0.85); will-change: transform, opacity; }
+/* Effetti GSAP (advent-fx.js): luce dorata che esce dalla porta, raggi lenti, polvere d'oro */
+.adv-bloom, .adv-rays { position: absolute; pointer-events: none; will-change: transform, opacity; }
+.adv-bloom { width: 340px; height: 340px; margin: -170px 0 0 -170px; border-radius: 50%; mix-blend-mode: screen; background: radial-gradient(circle, rgba(255, 205, 125, 0.62) 0%, rgba(255, 150, 55, 0.22) 38%, transparent 68%); }
+.adv-rays { width: 1500px; height: 1500px; margin: -750px 0 0 -750px; border-radius: 50%; mix-blend-mode: screen; opacity: 0;
+  background: repeating-conic-gradient(rgba(255, 216, 150, 0.14) 0deg 3deg, transparent 3deg 14deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 52%); mask-image: radial-gradient(circle, #000 0%, transparent 52%); }
+.adv-spark--ribbon { width: 3px; height: 9px; margin: -4.5px 0 0 -1.5px; border-radius: 1px; box-shadow: 0 0 6px 1px rgba(255, 200, 110, 0.6); }
+/* testo solo per gli screen reader: il prezzo che «scende» è decorazione, il valore giusto c'è già */
+.adv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* quando GSAP anima la scheda, le animazioni CSS di base si fermano per non litigare */
+.adv-dialog.adv-fx-on .adv-reveal.is-open .adv-card, .adv-dialog.adv-fx-on .adv-card.is-in > * { animation: none; }
 .adv-spark--star { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 0; background: radial-gradient(circle, #fff 0 18%, #ffdca0 20%, transparent 62%); box-shadow: none; }
 .adv-skip { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 9; transform: translateX(-50%); min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 1px solid var(--adv-line); background: rgba(8, 7, 10, 0.7); color: var(--adv-brass-hi); font-size: 0.88rem; font-weight: 500; }
 .adv-skip:focus-visible { outline: 3px solid var(--adv-amber); outline-offset: 3px; }
@@ -260,3 +271,6 @@ body.adv-open { overflow: hidden; }
   .adv-dialog, .door.is-chosen, .adv-grid.is-focus .door:not(.is-chosen) { transition: none !important; }
   .adv-snow, .adv-fx { display: none !important; }
 }
+
+/* su telefono i pulsanti della scheda vanno uno sotto l'altro: niente testo spezzato su tre righe */
+@media (max-width: 440px) { .adv-actions .adv-btn { flex: 1 1 100%; } }
