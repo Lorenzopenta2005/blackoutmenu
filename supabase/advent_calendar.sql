@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS advent_calendar_settings (
   end_date                  DATE        NOT NULL DEFAULT DATE '2026-12-24',
   timezone                  TEXT        NOT NULL DEFAULT 'Europe/Rome',
   title                     TEXT        NOT NULL DEFAULT 'BLACKOUT CHRISTMAS',
-  tagline                   TEXT        NOT NULL DEFAULT '24 giorni, 24 sorprese.',
+  tagline                   TEXT        NOT NULL DEFAULT 'Una sorpresa nuova ogni giorno.',
   default_start_time        TIME        NOT NULL DEFAULT TIME '00:00',   -- da quando vale una sorpresa
   default_closing_time      TIME        NOT NULL DEFAULT TIME '00:00',   -- fino a quando vale...
   default_closing_next_day  BOOLEAN     NOT NULL DEFAULT TRUE,           -- ...(00:00 del giorno dopo = mezzanotte)

@@ -1,6 +1,6 @@
 # BLACKOUT CHRISTMAS — Calendario dell'Avvento
 
-24 giorni, 24 sorprese. Dal 1° al 24 dicembre 2026 (fuso Europe/Rome).
+Una sorpresa nuova ogni giorno, dal 1° al 24 dicembre 2026 (fuso Europe/Rome).
 
 ## Come funziona
 
@@ -54,9 +54,13 @@ npm test
 
 56 test automatici (logica, fusi/ora legale, mezzanotte, API, sicurezza, tempo reale su due client, DB lento/non raggiungibile). Usano un finto PostgREST in memoria: non toccano nessun database vero.
 
+## Aspetto
+
+Colori piatti, un solo accento (il rosso del logo del pub), gli stessi font del menu (Oswald e Inter), angoli quasi quadrati; niente sfumature, ombre, neve, scintille o riflessi. Nelle caselle: **rossa** = da aprire adesso, **chiara** = già aperta, **scura** = non ancora, scaduta o vuota. I colori e i font sono variabili in cima a `public/advent.css` (`--adv-*`), indipendenti dalla pagina che ospita il calendario (menu o anteprima admin).
+
 ## Animazione d'apertura (GSAP)
 
-L'apertura della porta usa [GSAP](https://gsap.com) 3.15 (licenza gratuita «Standard no charge», uso commerciale incluso), salvata in `public/vendor/gsap.min.js` e caricata **solo quando si apre il calendario**: circa 28 KB compressi, niente per chi non lo apre. Gli effetti stanno in `public/advent-fx.js`.
+Il movimento d'apertura usa [GSAP](https://gsap.com) 3.15 (licenza gratuita «Standard no charge», uso commerciale incluso), salvata in `public/vendor/gsap.min.js` e caricata **solo quando si apre il calendario**: circa 28 KB compressi, niente per chi non lo apre. Il movimento sta in `public/advent-fx.js`: l'anta che si apre verso l'interno con la luce che si accende dentro, e il prezzo che scende da quello pieno a quello scontato.
 
 - Se GSAP non si carica, la connessione è lenta (risparmio dati / 2G) o il telefono chiede meno movimento (`prefers-reduced-motion`), si usa l'animazione di base, già presente in `public/advent.js`: il calendario funziona uguale.
 - Il prezzo che «scende» da €6,00 a €3,00 è solo decorazione: gli screen reader leggono subito il prezzo finale.
@@ -67,5 +71,4 @@ L'apertura della porta usa [GSAP](https://gsap.com) 3.15 (licenza gratuita «Sta
 - **Il controllo dell'età è solo sul dispositivo** («Hai almeno 18 anni?»): è un avviso di responsabilità, non una verifica. La vendita di alcolici resta gestita al banco, come sempre.
 - Le sorprese che riguardano vini con il prezzo scritto nella descrizione non possono avere uno sconto calcolato: si usa una promozione personalizzata.
 - Lo sconto vale come *informazione* nel menu: non c'è un carrello o un pagamento online da aggiornare.
-- Il font del titolo (Cormorant Garamond) si carica da Google Fonts solo quando serve; se non è raggiungibile si usa un serif di sistema.
 - Il broadcast Socket.IO `admin_menu_aggiornato` del pannello cibo/drink invia i dati admin a tutti i client collegati: è un comportamento già presente, lasciato com'è per non cambiare il resto del sito.

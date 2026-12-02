@@ -129,7 +129,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   endDate: '2026-12-24',
   timezone: DEFAULT_TZ,
   title: 'BLACKOUT CHRISTMAS',
-  tagline: '24 giorni, 24 sorprese.',
+  tagline: 'Una sorpresa nuova ogni giorno.',
   defaultStartTime: '00:00',
   defaultClosingTime: '00:00',
   defaultClosingNextDay: true,   // di default ogni sorpresa vale fino a mezzanotte
