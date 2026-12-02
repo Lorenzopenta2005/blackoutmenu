@@ -468,7 +468,7 @@
       anims.push(glow.animate([{ opacity: 0.4, transform: 'scale(.96)' }, { opacity: 1, transform: 'scale(1.06)' }], { duration: 650, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'forwards' }));
       timers.push(setTimeout(() => {
         btn.classList.add('is-lit');
-        anims.push(leaf.animate([{ transform: 'rotateY(0deg)', filter: 'brightness(1)' }, { transform: 'rotateY(-112deg)', filter: 'brightness(.55)' }], { duration: 950, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' }));
+        anims.push(leaf.animate([{ transform: 'rotateY(0deg)', filter: 'brightness(1)' }, { transform: 'rotateY(68deg)', filter: 'brightness(.6)' }], { duration: 950, easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'forwards' }));
       }, 380));
       timers.push(setTimeout(() => sparks(btn), 800));
       timers.push(setTimeout(show, 1750));
