@@ -1,0 +1,223 @@
+/* ============================================================================
+   BLACKOUT CHRISTMAS — Calendario dell'Avvento
+   Un solo sistema: colori piatti, tre colori piatti: verde abete, crema e il rosso del logo del pub (l'unico accento), gli stessi font del menu
+   (Oswald per titoli e numeri, Inter per il testo), angoli quasi quadrati, nessuna sfumatura, ombra o bagliore.
+   Tutto è confinato a classi .adv-* / .door* così non tocca il resto del menu.
+   ========================================================================== */
+
+/* La pagina del menu azzera i <button>; l'anteprima nell'admin no. Così il calendario è identico ovunque (specificità zero: le regole sotto vincono). */
+:where(#adventEntry, .adv-dialog, .adv-toast) :where(button) { font: inherit; color: inherit; background: none; border: 0; margin: 0; cursor: pointer; }
+:where(.adv-dialog) :where(h2, h3, h4, p, ol, ul, li) { margin: 0; padding: 0; list-style: none; }
+:where(.adv-dialog, .adv-entry) { box-sizing: border-box; }
+:where(.adv-dialog, #adventEntry) *, :where(.adv-dialog, #adventEntry) *::before, :where(.adv-dialog, #adventEntry) *::after { box-sizing: border-box; }
+
+#adventEntry, .adv-dialog, .adv-toast {
+  --adv-bg: #0c2a20;          /* verde abete, piatto */
+  --adv-panel: #12372a;
+  --adv-tile: #164031;
+  --adv-line: rgba(243, 239, 232, 0.24);
+  --adv-ink: #f3efe8;         /* crema */
+  --adv-muted: #a9bbb0;
+  --adv-accent: #e8000e;
+  --adv-accent-hi: #f5101c;
+  --adv-on-accent: #ffffff;
+  --adv-display: 'Oswald', 'Arial Narrow', sans-serif;
+  --adv-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --adv-r: 2px;
+  --adv-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--adv-sans);
+}
+
+/* titolo: il nome del calendario resta un logotipo (la K del pub, ribaltata e rossa) */
+.adv-brass { color: var(--adv-ink); }
+.adv-brass .k { display: inline-block; transform: scaleX(-1); margin-left: -0.08em; margin-right: 0.1em; color: var(--adv-accent); }
+
+/* festone: forme piatte a tre colori, lo stesso sul banner e in cima alla finestra */
+.adv-entry::before, .adv-sheet::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 26px; background: url('/advent-festone.svg') repeat-x left top / 60px 26px; pointer-events: none; }
+
+/* ── Ingresso nel menu ─────────────────────────────────────────────────── */
+#adventEntry { max-width: 760px; margin: 0 auto; padding: 0 14px; }
+#adventEntry:empty { display: none; }
+.adv-reserve #adventEntry:empty { display: block; min-height: 236px; margin-top: 4px; }
+@media (min-width: 600px) { .adv-reserve #adventEntry:empty { min-height: 208px; } }
+
+.adv-entry {
+  position: relative; margin-top: 6px; padding: 38px 18px 18px;
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: center;
+  border: 1px solid var(--adv-line); border-radius: var(--adv-r); color: var(--adv-ink); background: var(--adv-panel);
+}
+.adv-entry__door { width: 48px; height: 64px; display: block; flex-shrink: 0; }
+.adv-entry__text { min-width: 0; }
+.adv-entry__title { font-family: var(--adv-display); font-size: 1.6rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1.1; text-transform: uppercase; }
+.adv-entry__tag { margin-top: 6px; font-size: 1rem; line-height: 1.45; color: var(--adv-ink); }
+.adv-entry__today { margin-top: 2px; font-size: 1rem; line-height: 1.45; color: var(--adv-muted); }
+.adv-entry .adv-btn { grid-column: 1 / -1; margin-top: 14px; }
+
+/* un solo stile di pulsante pieno (azione principale) e uno di contorno (le altre) */
+.adv-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 24px;
+  border-radius: var(--adv-r); border: 0; cursor: pointer;
+  font-family: var(--adv-sans); font-size: 1rem; font-weight: 600; line-height: 1.2; text-align: center;
+  color: var(--adv-on-accent); background: var(--adv-accent);
+  transition: background 0.15s, transform 0.15s;
+}
+.adv-btn:hover { background: var(--adv-accent-hi); }
+.adv-btn:active { transform: translateY(1px); }
+.adv-btn:focus-visible, .adv-close:focus-visible, .door:focus-visible, .adv-ghost:focus-visible, .adv-toast button:focus-visible, .adv-skip:focus-visible, .adv-card__close:focus-visible { outline: 2px solid var(--adv-ink); outline-offset: 3px; }
+.adv-btn--ghost { background: transparent; color: var(--adv-ink); border: 1px solid var(--adv-line); }
+.adv-btn--ghost:hover { background: rgba(255, 255, 255, 0.06); }
+
+.adv-paused *, .adv-paused *::before, .adv-paused *::after { animation-play-state: paused !important; }
+
+/* ── Avviso del primo accesso della giornata ───────────────────────────── */
+.adv-toast {
+  position: fixed; left: 50%; z-index: 40; width: min(100% - 24px, 520px); bottom: calc(14px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px; padding: 10px 6px 10px 16px;
+  border-radius: var(--adv-r); border: 1px solid var(--adv-line); color: var(--adv-ink); background: var(--adv-panel);
+  transform: translate(-50%, 0); animation: adv-toast-in 0.4s var(--adv-ease) both;
+}
+.adv-toast p { flex: 1; font-size: 1rem; line-height: 1.35; }
+.adv-toast p b { font-weight: 600; }
+.adv-toast .adv-toast__open { min-height: 44px; padding: 8px 18px; border-radius: var(--adv-r); font-weight: 600; color: var(--adv-on-accent); background: var(--adv-accent); }
+.adv-toast .adv-toast__x { width: 44px; height: 44px; font-size: 1.6rem; line-height: 1; color: var(--adv-muted); }
+@keyframes adv-toast-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+
+/* ── Finestra del calendario ───────────────────────────────────────────── */
+body.adv-open { overflow: hidden; }
+.adv-dialog {
+  position: fixed; inset: 0; z-index: 110; overflow-y: auto; overscroll-behavior: contain; color: var(--adv-ink); background: var(--adv-bg);
+  opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s;
+}
+.adv-dialog.is-open { opacity: 1; visibility: visible; transition: opacity 0.25s; }
+.adv-sheet { position: relative; max-width: 640px; margin: 0 auto; padding: 40px 16px calc(36px + env(safe-area-inset-bottom)); }
+.adv-head { position: relative; padding: 6px 56px 0 2px; }
+.adv-close { position: absolute; top: 0; right: -4px; width: 48px; height: 48px; display: grid; place-items: center; font-size: 2rem; line-height: 1; color: var(--adv-ink); border-radius: var(--adv-r); }
+.adv-close:hover { background: rgba(255, 255, 255, 0.08); }
+.adv-title { font-family: var(--adv-display); font-size: clamp(1.7rem, 7.4vw, 2.4rem); font-weight: 600; letter-spacing: 0.08em; line-height: 1.05; text-transform: uppercase; outline: none; }
+.adv-tag { margin-top: 8px; font-size: 1rem; line-height: 1.5; color: var(--adv-ink); }
+.adv-hint { min-height: 2.9em; margin: 14px 2px 14px; font-size: 1rem; line-height: 1.45; color: var(--adv-muted); }
+.adv-hint:empty::before { content: 'Tocca la casella di oggi per scoprire la sorpresa.'; }
+.adv-foot { margin: 24px 2px 0; font-size: 0.875rem; line-height: 1.55; color: var(--adv-muted); }
+
+/* ── Le caselle ────────────────────────────────────────────────────────── */
+.adv-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; }
+@media (min-width: 640px) { .adv-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } }
+
+/* una casella = un riquadro. Rossa: da aprire adesso. Chiara: già aperta. Scura: non ancora, scaduta o vuota. */
+.door { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; perspective: 560px; cursor: pointer; border-radius: var(--adv-r); -webkit-tap-highlight-color: transparent; }
+.door__room, .door__leaf { position: absolute; inset: 0; border-radius: var(--adv-r); }
+.door__glow { display: none; }
+.door__room { background: var(--adv-bg); border: 1px solid var(--adv-line); }
+.door__leaf {
+  transform-origin: 0 50%; will-change: transform; display: grid; place-items: center; align-content: center; gap: 4px; padding: 4px;
+  background: var(--adv-tile); border: 1px solid var(--adv-line); color: var(--adv-ink);
+}
+.door__num { font-family: var(--adv-display); font-size: clamp(1.7rem, 7vw, 2.3rem); font-weight: 500; line-height: 1; }
+.door__tag { font-size: 0.8125rem; font-weight: 500; line-height: 1.15; text-align: center; color: var(--adv-muted); }
+.door__lock { width: 14px; height: 14px; color: var(--adv-muted); }
+
+/* futura */
+.door--locked .door__num { color: var(--adv-muted); }
+.door--locked.is-nudge, .door--expired.is-nudge { animation: adv-nudge 0.4s ease; }
+@keyframes adv-nudge { 25% { transform: translateX(-3px); } 55% { transform: translateX(3px); } 80% { transform: translateX(-1px); } }
+
+/* da aprire */
+.door--available .door__leaf { background: var(--adv-accent); border: 2px solid var(--adv-ink); color: var(--adv-on-accent); }
+.door--available .door__tag { color: var(--adv-on-accent); }
+
+/* già aperta: il riquadro è chiaro, come una finestra con la luce accesa */
+.door--opened .door__room { background: var(--adv-ink); border-color: var(--adv-ink); }
+.door--opened .door__leaf { background: var(--adv-ink); border-color: var(--adv-ink); color: var(--adv-bg); }
+.door--opened .door__tag { color: #3d5a4c; }
+
+/* scaduta: si può rivedere, ma è chiaramente passata */
+.door--expired { cursor: default; }
+.door--expired .door__num { color: var(--adv-muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+/* vuota: niente da scoprire */
+.door--unconfigured .door__leaf { background: var(--adv-bg); }
+.door--unconfigured .door__num { color: #5f7d6e; }
+/* sorpresa presente ma prodotto non disponibile */
+.door--unavailable .door__leaf { border-color: var(--adv-accent); }
+.door--unavailable .door__tag { color: var(--adv-ink); }
+
+/* porta in apertura: l'anta ruota verso l'interno e dentro si accende la luce */
+.door.is-lit .door__room { background: var(--adv-ink); border-color: var(--adv-ink); }
+.adv-grid.is-focus .door:not(.is-chosen) { opacity: 0.3; transition: opacity 0.4s; }
+.door.is-chosen { z-index: 3; transition: transform 0.4s var(--adv-ease); transform: scale(1.05); }
+
+/* ── Strato degli effetti ──────────────────────────────────────────────── */
+.adv-fx { position: fixed; inset: 0; z-index: 8; pointer-events: none; overflow: hidden; }
+/* testo solo per gli screen reader: il prezzo che «scende» è decorazione, il valore giusto c'è già */
+.adv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* con GSAP attivo il movimento lo fa lui: niente doppia animazione CSS */
+.adv-dialog.adv-fx-on .adv-reveal.is-open, .adv-dialog.adv-fx-on .adv-reveal.is-open .adv-card { animation: none; }
+.adv-skip { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 9; transform: translateX(-50%); min-height: 44px; padding: 8px 20px; border-radius: var(--adv-r); border: 1px solid var(--adv-line); background: var(--adv-panel); color: var(--adv-ink); font-size: 1rem; font-weight: 500; }
+
+/* ── La sorpresa ───────────────────────────────────────────────────────── */
+.adv-reveal { position: absolute; inset: 0; z-index: 6; display: none; overflow-y: auto; overscroll-behavior: contain; background: rgba(3, 16, 12, 0.88); }
+.adv-reveal.is-open { display: block; animation: adv-scrim 0.3s ease both; }
+@keyframes adv-scrim { from { opacity: 0; } }
+
+.adv-card {
+  position: relative; overflow: hidden; max-width: 440px; margin: clamp(18px, 6vh, 56px) auto 40px; padding: 24px 20px 20px; width: calc(100% - 28px); outline: none;
+  border-radius: var(--adv-r); border: 1px solid var(--adv-line); color: var(--adv-ink); background: var(--adv-panel);
+}
+/* striscia rossa e crema in cima: righe nette, nessuna sfumatura */
+.adv-card::before { content: ''; display: block; height: 8px; margin: -24px -20px 18px; background: repeating-linear-gradient(135deg, var(--adv-accent) 0 12px, var(--adv-ink) 12px 24px); }
+.adv-reveal.is-open .adv-card { animation: adv-card-in 0.4s var(--adv-ease) both; }
+@keyframes adv-card-in { from { opacity: 0; transform: translateY(14px); } }
+
+.adv-card__close { position: absolute; top: 14px; right: 6px; z-index: 2; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--adv-r); font-size: 1.9rem; line-height: 1; color: var(--adv-ink); }
+.adv-card__close:hover { background: rgba(255, 255, 255, 0.08); }
+.adv-card__when { padding-right: 44px; font-size: 0.875rem; color: var(--adv-muted); }
+.adv-card__ribbon { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: var(--adv-r); border: 1px solid var(--adv-line); font-size: 0.875rem; font-weight: 500; color: var(--adv-ink); }
+.adv-card__title { margin-top: 8px; font-family: var(--adv-display); font-weight: 600; font-size: clamp(1.7rem, 7.4vw, 2.1rem); line-height: 1.12; letter-spacing: 0.01em; color: var(--adv-ink); text-wrap: balance; }
+.adv-card__lead { margin-top: 10px; font-size: 1rem; line-height: 1.55; color: var(--adv-ink); max-width: 34em; }
+.adv-card__msg { margin-top: 12px; font-size: 1rem; line-height: 1.55; color: var(--adv-muted); }
+
+/* prodotto, prezzo e validità sono tre righe separate da un filo: niente riquadri dentro il riquadro */
+.adv-offer { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--adv-line); }
+.adv-offer--solo { grid-template-columns: 1fr; }
+.adv-offer__thumb { position: relative; width: 96px; height: 96px; overflow: hidden; border-radius: var(--adv-r); background: #fff; }
+.adv-offer__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.adv-offer__style { font-family: var(--adv-display); font-size: 1.3rem; font-weight: 600; line-height: 1.15; color: var(--adv-ink); }
+.adv-offer__name { margin-top: 3px; font-size: 1rem; font-weight: 500; color: var(--adv-ink); }
+.adv-offer__meta { margin-top: 3px; font-size: 0.875rem; color: var(--adv-muted); }
+.adv-offer__desc { margin-top: 6px; font-size: 1rem; line-height: 1.5; color: var(--adv-muted); }
+.adv-card--past .adv-offer__thumb img { filter: grayscale(0.7) brightness(0.8); }
+
+/* il prezzo è la cosa più grande della scheda: bollino rosso, prezzo pieno barrato, prezzo scontato */
+.adv-price { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--adv-line); }
+.adv-price__off { flex-shrink: 0; padding: 7px 12px 6px; border-radius: var(--adv-r); background: var(--adv-accent); color: var(--adv-on-accent); font-family: var(--adv-display); font-size: 1.5rem; font-weight: 600; line-height: 1; }
+.adv-price__lines { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 150px; }
+.adv-price__line { display: flex; align-items: baseline; gap: 12px; }
+.adv-price__label { min-width: 4.4em; font-size: 0.875rem; font-weight: 500; color: var(--adv-muted); }
+.adv-price__old { font-family: var(--adv-display); font-size: 1.15rem; color: var(--adv-muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.adv-price__new { font-family: var(--adv-display); font-size: 2.6rem; font-weight: 600; line-height: 1; color: var(--adv-ink); }
+.adv-card--past .adv-price__new { font-size: 1.6rem; color: var(--adv-muted); }
+.adv-card--past .adv-price__off { background: transparent; border: 1px solid var(--adv-line); color: var(--adv-muted); }
+
+.adv-valid { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--adv-line); font-size: 1rem; line-height: 1.55; color: var(--adv-ink); }
+.adv-terms { margin-top: 10px; font-size: 0.875rem; line-height: 1.55; color: var(--adv-muted); white-space: pre-line; }
+.adv-resp { display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; font-size: 0.875rem; line-height: 1.5; color: var(--adv-muted); }
+.adv-resp__age { flex-shrink: 0; display: grid; place-items: center; min-width: 36px; height: 24px; padding: 0 6px; border-radius: var(--adv-r); border: 1px solid var(--adv-muted); font-size: 0.8125rem; font-weight: 600; color: var(--adv-ink); }
+.adv-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.adv-actions .adv-btn { flex: 1; min-width: 150px; }
+
+.adv-ghost { min-height: 44px; padding: 8px 16px; border-radius: var(--adv-r); font-size: 1rem; font-weight: 500; color: var(--adv-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--adv-muted); }
+
+@media (max-width: 380px) {
+  .adv-offer { grid-template-columns: 84px 1fr; gap: 14px; }
+  .adv-offer__thumb { width: 84px; height: 84px; }
+  .adv-entry__title { font-size: 1.4rem; }
+  .adv-price__new { font-size: 2.2rem; }
+}
+/* su telefono i pulsanti della scheda vanno uno sotto l'altro: niente testo spezzato su più righe */
+@media (max-width: 440px) { .adv-actions .adv-btn { flex: 1 1 100%; } }
+
+/* ── Movimento ridotto: stesso contenuto, nessuna animazione ───────────── */
+@media (prefers-reduced-motion: reduce) {
+  .adv-toast, .adv-reveal.is-open, .adv-reveal.is-open .adv-card, .door--locked.is-nudge, .door--expired.is-nudge { animation: none !important; }
+  .adv-dialog, .door.is-chosen, .adv-grid.is-focus .door:not(.is-chosen), .adv-btn { transition: none !important; }
+  .adv-fx { display: none !important; }
+}
