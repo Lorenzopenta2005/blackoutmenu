@@ -186,6 +186,13 @@
     .orario { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -6px 0 18px; font-size: 0.92rem; font-weight: 500; color: var(--text-2); }
     .orario svg { width: 16px; height: 16px; color: var(--red); flex-shrink: 0; }
 
+    /* avviso allergeni sopra i piatti (olio di arachidi): ben visibile, ma sobrio */
+    .avviso { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 18px; padding: 14px 16px; border: 1px solid rgba(232, 0, 14, 0.55); border-radius: 12px; background: #141010; color: var(--text); }
+    .avviso-icon { flex-shrink: 0; font-size: 1.15rem; line-height: 1.3; color: var(--red); }
+    .avviso-title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+    .avviso-text { margin: 4px 0 0; font-size: 0.95rem; line-height: 1.5; color: var(--text-2); }
+    .avviso-text a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
     /* foto a banner: sfuma leggera nel fondo e nome + prezzo ci si appoggiano sopra, così foto, titolo e descrizione sono un blocco unico */
     .banner { position: relative; margin-bottom: 8px; }
     .item-photo { display: block; width: 100%; height: clamp(210px, 58vw, 300px); border-radius: 16px 16px 0 0; overflow: hidden;
@@ -338,6 +345,9 @@
     const ORA_BIRRE = 22;
     // Orario della cucina mostrato nel menu (es. 'dalle 19:00 alle 23:30'); null = riga nascosta finché il locale non lo conferma
     const ORARIO_CUCINA = null;
+    // Avviso «fritti in olio di arachidi» sopra i piatti della Cucina.
+    // Quando finisce l'olio di arachidi: cambia true in false (oppure cancella le tre righe dell'avviso) e salva.
+    const AVVISO_OLIO_ARACHIDI = true;
 
     // null = non ancora caricato
     const state = { spine: null, lattine: null, menu: null };
@@ -547,6 +557,15 @@
         orario.innerHTML = ICON_OROLOGIO;
         orario.append('Cucina aperta ' + ORARIO_CUCINA);
         main.append(orario);
+      }
+      if (macro === 'Cucina' && AVVISO_OLIO_ARACHIDI) {
+        const avviso = el('div', 'avviso'); avviso.setAttribute('role', 'note');
+        const testo = el('div');
+        const p = el('p', 'avviso-text'); p.append('Se hai un\'allergia alle arachidi, avvisa il personale prima di ordinare. ');
+        const link = el('a', null, 'Tutte le informazioni sugli allergeni'); link.href = '/allergeni.html'; p.append(link, '.');
+        testo.append(el('p', 'avviso-title', 'I fritti sono cotti in olio di arachidi'), p);
+        avviso.append(el('span', 'avviso-icon', '⚠'), testo);
+        main.append(avviso);
       }
       main.append(heading(cat.label));
       const items = [...grouped.get(cat.key).items].sort((a, b) => (a.ordine ?? Infinity) - (b.ordine ?? Infinity));
